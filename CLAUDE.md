@@ -127,6 +127,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-23 — `ci`: added website CI (`.github/workflows/ci-web.yml`: `npm ci`, `npm test`, `npm run build`, uploads `Drawn-website` artifact) on pushes/PRs to `main`. Added vitest (`npm test`, `src/lib.test.js`). Desktop workflows now also run `npm test` and trigger on PRs. No deploy step yet (no hosting chosen).
 - 2026-12-22 — `style(dock)`: the separator dot in the top-left header is its own element, with equal spacing on both sides (`gap-2.5`, `-ml-0.5` on the count to offset the wordmark's negative tracking).
 - 2026-12-22 — `fix(dock)`: top-left wordmark and the "· N entries" label now share a text baseline (`items-baseline`, removed the `mt-0.5` nudge in `App.jsx`).
 - 2026-12-22 — `docs`: documented that `main` is the website as well as the base for the desktop branches. No hosting or deploy workflow exists yet for the website.
