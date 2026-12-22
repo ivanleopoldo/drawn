@@ -121,12 +121,13 @@ Written at the end of the original build conversation so a fresh session can pic
 - Confirm the GitHub MCP connects after restarting Claude Code with the token set.
 - Install and smoke-test the CI-built DMG and MSI. Consider code signing and notarization, and an app icon at 512px+ for `.icns` quality.
 - Not yet verified on mobile: the vertical drum, the fullscreen editor, very narrow widths (~320px) and landscape.
-- Possible follow-ups: a release workflow that attaches installers to GitHub Releases on a tag, and auto-update.
+- Possible follow-up: auto-update. Releasing: merge `main` into both desktop branches, then `git tag vX.Y.Z && git push origin vX.Y.Z` on `main`.
 
 ## Changelog
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-23 — `ci`: added release workflow (`.github/workflows/release.yml`). Pushing a `v*` tag creates a draft GitHub Release whose notes come from `scripts/release-notes.sh` (Conventional Commits since the previous tag, grouped by type), builds the DMG from `desktop-macos` and the MSI from `desktop-windows`, attaches them, then publishes. Merge `main` into both desktop branches before tagging.
 - 2026-12-23 — `ci`: added website CI (`.github/workflows/ci-web.yml`: `npm ci`, `npm test`, `npm run build`, uploads `Drawn-website` artifact) on pushes/PRs to `main`. Added vitest (`npm test`, `src/lib.test.js`). Desktop workflows now also run `npm test` and trigger on PRs. No deploy step yet (no hosting chosen).
 - 2026-12-22 — `style(dock)`: the separator dot in the top-left header is its own element, with equal spacing on both sides (`gap-2.5`, `-ml-0.5` on the count to offset the wordmark's negative tracking).
 - 2026-12-22 — `fix(dock)`: top-left wordmark and the "· N entries" label now share a text baseline (`items-baseline`, removed the `mt-0.5` nudge in `App.jsx`).
