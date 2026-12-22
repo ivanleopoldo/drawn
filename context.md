@@ -1,0 +1,115 @@
+# Drawn — project context (memory database)
+
+Written at the end of the original build conversation so a fresh session can pick up where it stopped. Facts here were true on 2026-12-22. Verify against the code before relying on details.
+
+## What this is
+
+**Drawn** is a raffle / spin-the-wheel app. Users keep an entry list (up to 10k+ entries) and pick a random winner shown on one of three stages: **wheel**, **vertical carousel** (3D "drum") or **horizontal carousel**. It is built with React 19, Vite 8 and Tailwind CSS v4 (`@theme` tokens in `src/index.css`) and the font `@fontsource-variable/inter-tight`. There are no router, backend or UI libraries. Desktop builds wrap it in Electron.
+
+- Repo: `github.com/ivanleopoldo/drawn` (private). Local path: `/Users/milk/Developer/Apps/app`.
+- The project was designed and previewed in **Gui**, a design tool with a live hot-reloading preview. **Never start or stop the dev server**: Gui runs it. Use the Gui preview tools (`mcp__gui__preview_*`) to check changes. Screenshots often lag by a frame, so take a second one before concluding something is broken.
+- The user's preferred workflow: small, targeted changes. When done, reply in 1–2 sentences. The user often selects elements in the preview and gives short design feedback.
+
+## Branches
+
+| Branch | Purpose |
+| --- | --- |
+| `main` | Web app only, plus `.gitignore`, `.env.example`, `.claude/settings.json` and this file. |
+| `desktop-macos` | Electron wrapper. electron-builder builds `.dmg` (arm64 and x64). CI workflow `.github/workflows/build-macos.yml`. |
+| `desktop-windows` | Electron wrapper. electron-builder builds `.msi` (x64). CI workflow `.github/workflows/build-windows.yml`. |
+
+- Both desktop branches share `electron/main.js`, `build/icon.png` (1024px, made from `public/favicon.svg`) and `vite.config.js` with `base: './'` (needed for `file://`).
+- `desktop:dist` is `vite build && electron-builder … --publish never`. `--publish never` is required: without it CI fails with "GitHub Personal Access Token is not set".
+- The macOS build is **unsigned and not notarized** (`CSC_IDENTITY_AUTO_DISCOVERY=false`). Gatekeeper warnings are expected. The Windows MSI is unsigned too.
+- Builds run **only in GitHub Actions** (the user asked for CI/CD, not local builds). The workflows upload the installers as artifacts: `Drawn-macos-dmg` and `Drawn-windows-msi`. The MSI cannot be built on macOS (it needs Windows or Wine).
+- Last known state: the latest CI runs on both desktop branches passed. Nobody has installed or opened the artifacts yet.
+- Branches were synced from `main` by merging. `.gitignore` conflicts were resolved by hand. The desktop branches add `release` to `.gitignore`.
+- `package-lock.json` sometimes shows as modified locally after running electron-builder. It is noise, so discard it with `git checkout -- package-lock.json` before switching branches.
+
+## GitHub MCP and secrets
+
+- The GitHub MCP server is registered in the local Claude config for this project: `claude mcp add --transport http github https://api.githubcopilot.com/mcp/ --header 'Authorization: Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}'`. It reads the token from the environment variable. The token is **never stored in config**.
+- The token lives in a gitignored `.env`. The committed `.env.example` documents it. Claude Code does not load `.env` by itself, so launch it from a shell that has loaded it: `set -a; source .env; set +a; claude`, or use `direnv`.
+- `.claude/settings.json` (committed) denies Claude's Read and Edit on `.env` and `.env.*`. It also denies `cat`, `grep` and `source` on them. **Do not read or edit `.env`.**
+- `gh` CLI is logged in as `ivanleopoldo`. It was used for repo creation, pushes and `gh run` checks while the MCP had no token.
+- The user's email must not be put into outside services.
+- Status at the end of the session: the GitHub MCP showed "failed to connect" because the token env var was missing from that session. The user said the token is now set, so restart Claude Code from a shell that has it and run `/mcp` to confirm.
+
+## Source layout (`src/`)
+
+- `main.jsx`: entry.
+- `App.jsx`: almost all UI and state. It holds the stage layout, bottom dock, entries drawer, winner reveal, help popover, swipe hook and icons.
+- `Wheel.jsx`: canvas wheel.
+- `Reel.jsx`: vertical drum and horizontal carousel.
+- `Celebration.jsx`: canvas confetti, fireworks and balloons. It takes an `fx` prop for sounds.
+- `Logo.jsx`: `LogoMark` and `Wordmark`.
+- `lib.js`: helpers and audio.
+- `index.css`: tokens and animations.
+- `public/`: `favicon.svg`, `logo.svg`, `logo-on-dark.svg`.
+
+### Key design and technical decisions
+
+- **Winner is chosen before the animation** with `crypto.getRandomValues` rejection sampling (`secureRandomInt`). The animation only lands on it.
+- **Wheel:** the canvas is painted once and a spin is a CSS rotate driven by an rAF `animate()` helper with an abort signal. Very large lists are drawn as visual "bands" to avoid moiré. Labels draw when the font is at least 9px. The palette is a neutral two-tone (graphite, cream, a slightly different cream for the odd last slice). **Only the winning slice is orange**, so orange doesn't overpower the wheel.
+- **Vertical carousel:** a virtualised 3D drum. The centre is largest (max ~80px font). Neighbours shrink, fade and blur by cos θ. Selection band with side markers.
+- **Horizontal carousel:** virtualised cards. The name is bigger and on one line. Card width scales with the container (clamped 220–360).
+- **No scrolling anywhere.** `html, body { overflow: hidden }`. There are no wheel/scroll handlers on the stages.
+- **Cancel:** Esc or the Stop button (or tapping the stage on touch). A cancelled spin brakes and settles, and it must not read as a winner. Resting states: "Ready to draw", and "Draw cancelled" (auto-fades after ~3s, 3600 ms timer).
+- **State** is persisted in localStorage: `drawn:entries`, `drawn:mode`, `drawn:sound`, `drawn:volume`, `drawn:history`.
+- **Accent** is orange `#ff5a1f`, with dark text on it (`--color-on-accent`). A purple accent was tried and reverted at the user's request.
+- **Large lists:** a hint appears above 250 entries in wheel mode, suggesting a carousel.
+
+### Features added over the conversation
+
+1. Full-screen stage, minimal floating bottom dock (entries, three mode buttons, sound, help, Spin). There is no sidebar and no top bar. A wordmark with the entry count sits top-left.
+2. Entries drawer (slide-over, expandable to a **fullscreen editor**). It has tools: Shuffle, Sort, Remove duplicates, Import (txt/csv, first column), Sample 10k, Clear. It also lists winners (history).
+3. Empty state ("Add your entries" with Add entries / Import file / Try a sample list).
+4. Winner reveal:
+   - **Huge winner name** with a glow that pulses.
+   - A "Winner · Draw N" badge, and "Ticket #N of M".
+   - A fireworks, confetti and balloons celebration.
+   - **Buttons:** "Remove & draw again" (primary, autofocused, Space), "Keep & draw again", and "Close" (Esc).
+   - **"Keep & draw again" opens a confirmation dialog** ("Keep X in the list?"). Esc cancels the dialog only.
+   - The hint line says Space removes the winner from the list. Key labels look like real keycaps.
+5. **Sounds** (synthesised in `lib.js`, no audio files):
+   - Spin ticks via `createTicker`.
+   - Celebration effects via `createFx`: a fanfare on reveal, pop on confetti, whoosh on rockets, and boom plus crackle on fireworks.
+   - A **master volume** (`audio.volume`) with a slider popover on the dock's sound button. Hover or focus it on desktop. Tapping it on touch opens the popover. The `M` key mutes.
+6. **Keyboard** (desktop): Space or Enter spins, Esc cancels or closes, `E` opens the editor, `M` mutes, `?` or `H` opens help, `1`/`2`/`3` switch modes. Hover tooltips show the keys (hidden on touch).
+7. **Mobile responsive** (checked at 390×844):
+   - The dock fits with side margins and a safe-area bottom.
+   - The help button and Space badge are hidden on phones.
+   - Winner buttons stack full width.
+   - Keycap badges are hidden on coarse pointers (`pointer-coarse:`).
+8. **Touch gestures** replace shortcuts on touch:
+   - Swipe up on the stage spins.
+   - Tapping during a spin cancels it.
+   - On the winner screen, swipe up means "Remove & draw again" and swipe down means close.
+   - Swiping down on the entries drawer header closes it.
+   - **Left/right swipe to change mode was tried and removed.**
+   - Gesture hint text on the winner screen was removed as redundant with the buttons. The ready and cancelled screens still say "swipe up to spin".
+9. Logo: a lowercase "d" built from a wheel disc, with an orange winning slice.
+10. **Removed on purpose** (the user asked): the winner underline bar, the rotating light rays and the screen flash on reveal ("too bright"), and the shortcuts footnote about `crypto.getRandomValues`.
+
+## User preferences seen in this project
+
+- Minimal, uncluttered UI. Reacts quickly to anything "too big", "annoying", "redundant" or "too bright", and asks for simplification.
+- Wants the winner to feel prominent, but not blinding.
+- Keycap-styled `kbd` for every key label that is not inside a button.
+- Wants a good touch experience instead of keyboard-oriented copy on mobile.
+- Wants builds to happen in CI, not locally.
+
+## Gotchas for the Gui preview
+
+- `preview_navigate` takes `path`, not `url`.
+- Spin button selector: `button.ml-0\.5`. Pressing `Space` through `preview_press` works for spinning on desktop.
+- After CSS or `Reel.jsx` edits HMR sometimes needs `preview_reload`.
+- A spin takes about 7s before `[role=dialog]` (the winner reveal) appears.
+- Auto mode's BSD `sed` needs `sed -i ''`. For multi-line edits prefer Python or the Edit tool.
+
+## Open items / ideas
+
+- Confirm the GitHub MCP connects after restarting Claude Code with the token set.
+- Install and smoke-test the CI-built DMG and MSI. Consider code signing and notarization, and an app icon at 512px+ for `.icns` quality.
+- Not yet verified on mobile: the vertical drum, the fullscreen editor, very narrow widths (~320px) and landscape.
+- Possible follow-ups: a release workflow that attaches installers to GitHub Releases on a tag, and auto-update.
