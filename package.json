@@ -1,10 +1,21 @@
 {
+  "name": "drawn",
+  "productName": "Drawn",
+  "version": "1.0.0",
+  "description": "Drawn \u2014 a raffle and spin-the-wheel draw app",
+  "author": {
+    "name": "Drawn",
+    "email": "drawn@users.noreply.github.com"
+  },
   "private": true,
   "type": "module",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "desktop": "vite build && electron .",
+    "desktop:dist": "vite build && electron-builder --mac dmg --arm64 --x64"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
@@ -17,7 +28,39 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "tailwindcss": "^4.3.3",
     "vite": "^8.3.3"
+  },
+  "build": {
+    "appId": "app.drawn.desktop",
+    "productName": "Drawn",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Drawn-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Drawn ${version}"
+    }
   }
 }
