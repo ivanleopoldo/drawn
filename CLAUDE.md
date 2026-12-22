@@ -127,6 +127,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-22 — `fix(dock)`: top-left wordmark and the "· N entries" label now share a text baseline (`items-baseline`, removed the `mt-0.5` nudge in `App.jsx`).
 - 2026-12-22 — `docs`: documented that `main` is the website as well as the base for the desktop branches. No hosting or deploy workflow exists yet for the website.
 - 2026-12-22 — `docs`: renamed `context.md` to `CLAUDE.md` (auto-loaded by Claude Code); added working agreements (document every edit, Conventional Commits).
 - 2026-12-22 — `docs`: added the project memory file.
