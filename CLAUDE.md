@@ -1,5 +1,14 @@
 # Drawn — project context (memory database)
 
+This file is `CLAUDE.md` on purpose: Claude Code loads it automatically at the start of every session, so it is the project's memory.
+
+## Working agreements (read first)
+
+1. **Document every edit here.** After any change (code, config, CI, decisions), update the relevant section above and add a line to the **Changelog** at the bottom, in the same commit as the change.
+2. **Commits follow Conventional Commits** (the Commitizen format): `type(scope): subject`, imperative, lower-case, no trailing period, subject under 72 characters. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Scopes seen here: `wheel`, `reel`, `winner`, `dock`, `audio`, `mobile`, `electron`, `ci`, `docs`. A breaking change adds `!` or a `BREAKING CHANGE:` footer. Example: `feat(winner): confirm before keeping the winner`.
+3. Commits end with the attribution trailer given by the harness (`Co-Authored-By: …`).
+4. Merge `main` into `desktop-macos` and `desktop-windows` after shared changes. Do not touch `.env`.
+
 Written at the end of the original build conversation so a fresh session can pick up where it stopped. Facts here were true on 2026-12-22. Verify against the code before relying on details.
 
 ## What this is
@@ -113,3 +122,18 @@ Written at the end of the original build conversation so a fresh session can pic
 - Install and smoke-test the CI-built DMG and MSI. Consider code signing and notarization, and an app icon at 512px+ for `.icns` quality.
 - Not yet verified on mobile: the vertical drum, the fullscreen editor, very narrow widths (~320px) and landscape.
 - Possible follow-ups: a release workflow that attaches installers to GitHub Releases on a tag, and auto-update.
+
+## Changelog
+
+Newest first. One line per change: date, Conventional Commit type/scope, what and why.
+
+- 2026-12-22 — `docs`: renamed `context.md` to `CLAUDE.md` (auto-loaded by Claude Code); added working agreements (document every edit, Conventional Commits).
+- 2026-12-22 — `docs`: added the project memory file.
+- 2026-12-22 — `ci(electron)`: added `--publish never` to `desktop:dist` so CI stops failing on a missing GitHub token.
+- 2026-12-22 — `chore`: ignored `.env`, committed `.env.example`, and denied Claude access to `.env*` in `.claude/settings.json`.
+- 2026-12-22 — `ci`: added GitHub Actions workflows that build the macOS DMG and the Windows MSI on pushes to the desktop branches.
+- 2026-12-22 — `build(electron)`: wrapped the app in Electron with electron-builder (`desktop-macos` for DMG, `desktop-windows` for MSI).
+- 2026-12-22 — `chore`: first commit and private GitHub repo `ivanleopoldo/drawn`.
+- Earlier (before the repo existed, one long design session): features 1–10 listed above, in order: dock layout, drawer and fullscreen editor, empty state, winner reveal, sounds and volume, mobile layout, touch gestures, logo, and the removals.
+
+Note: the first five commits in git history predate this rule and are **not** in Conventional Commits format (for example "Add Drawn: raffle…", "Convert to Electron…", "Merge main…"). History was not rewritten.
