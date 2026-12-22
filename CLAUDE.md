@@ -23,7 +23,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 | Branch | Purpose |
 | --- | --- |
-| `main` | Web app only, plus `.gitignore`, `.env.example`, `.claude/settings.json` and this file. |
+| `main` | **The website** (the web app; the source of truth for all shared app code) plus `.gitignore`, `.env.example`, `.claude/settings.json` and this file. Web changes land here first, then get merged into the desktop branches. |
 | `desktop-macos` | Electron wrapper. electron-builder builds `.dmg` (arm64 and x64). CI workflow `.github/workflows/build-macos.yml`. |
 | `desktop-windows` | Electron wrapper. electron-builder builds `.msi` (x64). CI workflow `.github/workflows/build-windows.yml`. |
 
@@ -127,6 +127,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-22 — `docs`: documented that `main` is the website as well as the base for the desktop branches. No hosting or deploy workflow exists yet for the website.
 - 2026-12-22 — `docs`: renamed `context.md` to `CLAUDE.md` (auto-loaded by Claude Code); added working agreements (document every edit, Conventional Commits).
 - 2026-12-22 — `docs`: added the project memory file.
 - 2026-12-22 — `ci(electron)`: added `--publish never` to `desktop:dist` so CI stops failing on a missing GitHub token.
