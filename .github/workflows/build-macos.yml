@@ -1,8 +1,13 @@
-name: Build macOS DMG
+name: CI (macOS test + DMG)
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [desktop-macos]
   push:
     branches: [desktop-macos]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   dmg:
     runs-on: macos-latest
@@ -13,6 +18,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run desktop:dist
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
