@@ -15,7 +15,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "desktop": "vite build && electron .",
-    "desktop:dist": "vite build && electron-builder --mac dmg --arm64 --x64"
+    "desktop:dist": "vite build && electron-builder --mac dmg --arm64 --x64 --publish never"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
