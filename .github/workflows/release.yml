@@ -35,9 +35,30 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run desktop:dist
+      - name: Build DMG (signed + notarized when Apple secrets exist)
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          CSC_LINK: ${{ secrets.MAC_CERT_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$CSC_LINK" ] && [ -n "$APPLE_ID" ]; then
+            npm run desktop:dist -- -c.mac.notarize=true
+          else
+            echo "::warning::Apple secrets missing, building an UNSIGNED DMG"
+            CSC_IDENTITY_AUTO_DISCOVERY=false npm run desktop:dist
+          fi
+      - name: Verify signature
+        run: |
+          if [ -n "$HAS_CERT" ]; then
+            hdiutil attach release/*arm64.dmg -nobrowse -mountpoint /tmp/dmg
+            codesign --verify --deep --strict --verbose=2 /tmp/dmg/Drawn.app
+            spctl -a -t exec -vv /tmp/dmg/Drawn.app
+            hdiutil detach /tmp/dmg
+          fi
+        env:
+          HAS_CERT: ${{ secrets.MAC_CERT_P12 }}
       - name: Upload DMGs to the release
         env:
           GH_TOKEN: ${{ github.token }}
