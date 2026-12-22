@@ -1,0 +1,229 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-background: #fafafa;
+  --color-foreground: #111;
+  --color-muted: #6b6b6b;
+  --color-rule: rgb(0 0 0 / 0.1);
+  --color-surface: #f3f2ef;
+  --color-accent: #ff5a1f;
+  --color-accent-ink: #ff5a1f;
+  --color-on-accent: #18181b;
+
+  --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --text-title: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.035em;
+  --text-title--font-weight: 250;
+  --text-section: 1.5rem;
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.03em;
+
+  --container-column: 40rem;
+  --container-page: 68rem;
+
+  --animate-fade: fade 260ms ease-out both;
+  --animate-rise: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-burst: burst 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fadeout: fadeout 600ms ease-in 3000ms both;
+  --animate-nudge: nudge 2200ms ease-in-out 1400ms infinite;
+  --animate-pop: pop 620ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-winner: winner 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-draw: draw 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-glow: glow 2400ms ease-out both;
+  --animate-flash: flash 900ms ease-out both;
+  --animate-rays: rays 40s linear infinite, fade 1200ms ease-out both;
+  --animate-breathe: breathe 2600ms ease-in-out 1200ms infinite;
+
+  @keyframes fadeout {
+    to {
+      opacity: 0;
+      filter: blur(4px);
+    }
+  }
+  @keyframes nudge {
+    0%,
+    70%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+    80% {
+      transform: translateY(-2px) scale(1.08);
+    }
+    90% {
+      transform: translateY(0) scale(0.98);
+    }
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    55% {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+    78% {
+      transform: scale(0.97);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes flash {
+    0% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes rays {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes breathe {
+    0%,
+    100% {
+      text-shadow:
+        0 0 70px color-mix(in oklab, var(--color-accent) 60%, transparent),
+        0 0 18px color-mix(in oklab, var(--color-accent) 30%, transparent);
+    }
+    50% {
+      text-shadow:
+        0 0 120px color-mix(in oklab, var(--color-accent) 90%, transparent),
+        0 0 30px color-mix(in oklab, var(--color-accent) 55%, transparent);
+    }
+  }
+  @keyframes winner {
+    0% {
+      opacity: 0;
+      transform: scale(0.7);
+      filter: blur(12px);
+    }
+    55% {
+      opacity: 1;
+      transform: scale(1.14);
+      filter: blur(0);
+    }
+    78% {
+      transform: scale(0.97);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes glow {
+    0% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(6px);
+    }
+  }
+  @keyframes burst {
+    from {
+      transform: scale(0.15);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #161616;
+    --color-foreground: #f2f2f2;
+    --color-muted: #b3b3b3;
+    --color-rule: rgb(255 255 255 / 0.12);
+    --color-surface: #1d1d1d;
+  }
+}
+
+@layer base {
+  html,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  html {
+    color-scheme: light dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 1.125rem;
+    line-height: 1.45;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+  @media (max-width: 30rem) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+  /* Light text on dark reads heavier without it; dark text on light gets too thin with it. */
+  @media (prefers-color-scheme: dark) {
+    body {
+      -webkit-font-smoothing: antialiased;
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+    transition: text-decoration-color 120ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
