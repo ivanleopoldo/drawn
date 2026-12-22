@@ -382,12 +382,15 @@ export default function App() {
 
       {/* Wordmark */}
       <div
-        className={`pointer-events-none absolute left-6 top-5 flex items-baseline gap-3 text-sm tracking-[-0.01em] transition-opacity duration-500 ${
+        className={`pointer-events-none absolute left-6 top-5 flex items-baseline gap-2.5 text-sm tracking-[-0.01em] transition-opacity duration-500 ${
           spinning ? 'opacity-0' : 'opacity-100'
         }`}
       >
         <Wordmark />
-        <span className="text-muted">· {n.toLocaleString()} {n === 1 ? 'entry' : 'entries'}</span>
+        <span aria-hidden className="text-muted">·</span>
+        <span className="-ml-0.5 text-muted">
+          {n.toLocaleString()} {n === 1 ? 'entry' : 'entries'}
+        </span>
       </div>
 
       {mode === 'wheel' && n > LARGE_LIST && !spinning && !winner && (
