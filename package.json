@@ -2,7 +2,7 @@
   "name": "drawn",
   "productName": "Drawn",
   "version": "1.0.0",
-  "description": "Drawn \u2014 a raffle and spin-the-wheel draw app",
+  "description": "Drawn — a raffle and spin-the-wheel draw app",
   "author": {
     "name": "Drawn",
     "email": "drawn@users.noreply.github.com"
@@ -15,7 +15,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "desktop": "vite build && electron .",
-    "desktop:dist": "vite build && electron-builder --mac dmg --arm64 --x64 --publish never"
+    "desktop:dist": "vite build && electron-builder --mac dmg --arm64 --x64 --publish never",
+    "test": "vitest run"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
@@ -31,7 +32,8 @@
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.3.3"
+    "vite": "^8.3.3",
+    "vitest": "^4.1.12"
   },
   "build": {
     "appId": "app.drawn.desktop",
