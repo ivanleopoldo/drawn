@@ -1,0 +1,20 @@
+name: Build Windows MSI
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop-windows]
+jobs:
+  msi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run desktop:dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Drawn-windows-msi
+          path: release/*.msi
