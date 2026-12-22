@@ -31,6 +31,7 @@ jobs:
             npm run desktop:dist -- -c.mac.notarize=true
           else
             echo "::warning::Apple secrets missing, building an UNSIGNED DMG"
+            unset CSC_LINK CSC_KEY_PASSWORD
             CSC_IDENTITY_AUTO_DISCOVERY=false npm run desktop:dist
           fi
       - uses: actions/upload-artifact@v4
