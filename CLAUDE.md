@@ -127,6 +127,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-23 — `chore`: ignore `*.p12` so exported signing certificates are never committed.
 - 2026-12-23 — `build`: set `package.json` version to 0.1.1 so installer filenames match the release tag. Signed + notarized macOS build verified in CI (Developer ID Application, notarization successful).
 - 2026-12-23 — `ci(electron)`: macOS builds in `release.yml` and `build-macos.yml` sign and notarize when repo secrets `MAC_CERT_P12` (base64 Developer ID Application .p12), `MAC_CERT_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` exist (electron-builder `CSC_LINK`/`CSC_KEY_PASSWORD` + `-c.mac.notarize=true`); otherwise they fall back to an unsigned DMG with a warning. Release job verifies with codesign/spctl. The first v0.1.0 release was deleted because its unsigned DMG was reported as corrupted.
 - 2026-12-23 — `ci`: added release workflow (`.github/workflows/release.yml`). Pushing a `v*` tag creates a draft GitHub Release whose notes come from `scripts/release-notes.sh` (Conventional Commits since the previous tag, grouped by type), builds the DMG from `desktop-macos` and the MSI from `desktop-windows`, attaches them, then publishes. Merge `main` into both desktop branches before tagging.
