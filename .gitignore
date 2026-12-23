@@ -6,3 +6,4 @@ release
 .env.*
 !.env.example
 *.p12
+release
