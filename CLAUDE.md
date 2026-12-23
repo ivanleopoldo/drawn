@@ -7,7 +7,8 @@ This file is `CLAUDE.md` on purpose: Claude Code loads it automatically at the s
 1. **Document every edit here.** After any change (code, config, CI, decisions), update the relevant section above and add a line to the **Changelog** at the bottom, in the same commit as the change.
 2. **Commits follow Conventional Commits** (the Commitizen format): `type(scope): subject`, imperative, lower-case, no trailing period, subject under 72 characters. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Scopes seen here: `wheel`, `reel`, `winner`, `dock`, `audio`, `mobile`, `electron`, `ci`, `docs`. A breaking change adds `!` or a `BREAKING CHANGE:` footer. Example: `feat(winner): confirm before keeping the winner`.
 3. Commits end with the attribution trailer given by the harness (`Co-Authored-By: …`).
-4. Merge `main` into `desktop-macos` and `desktop-windows` after shared changes. Do not touch `.env`.
+4. **Work on dev branches first** (user's standing instruction, 2026-12-23). Shared/website changes go on `dev`; macOS-only changes on `dev-macos`; Windows-only on `dev-windows`. When CI is green and the user is happy, merge into the stable branch (`dev`→`main`, `dev-macos`→`desktop-macos`, `dev-windows`→`desktop-windows`). Never commit feature work straight to a stable branch.
+5. After `main` changes, merge `main` into `dev-macos` and `dev-windows` (then those into the stable desktop branches). Do not touch `.env`. Never `git add -A` without checking `git status` for `release/` and `package-lock.json` noise.
 
 Written at the end of the original build conversation so a fresh session can pick up where it stopped. Facts here were true on 2026-12-22. Verify against the code before relying on details.
 
@@ -128,7 +129,12 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+<<<<<<< HEAD
 - 2026-12-23 — `ci`: desktop installers are now built only when the commit message (or PR title) contains `[build]`, or on manual `workflow_dispatch`. Lint/typecheck/tests (`check` job, ubuntu, Electron binary download skipped) always run. Releases (`v*` tags) still always build. Example: `feat(wheel): faster spin [build]` (note: a message that merely mentions the keyword, like this change's own, also triggers it). The website CI is unchanged (its build is a few seconds and doubles as a check).
+=======
+- 2026-12-23 — `chore`: bump version to 0.2.0 (release v0.2.0: performance fixes, TypeScript, ESLint, long-entry winner fix, custom desktop title bar, signed + notarized DMG).
+- 2026-12-23 — `docs`: working agreement: do all new work on the dev branches and merge into the stable branches afterwards.
+>>>>>>> main
 - 2026-12-23 — `style(electron)`: more space between the macOS traffic lights and the wordmark (`--inset-left` 5.5rem → 7rem).
 - 2026-12-23 — `feat(electron)`: custom title bar so the desktop app blends into the design. The window is frameless (`titleBarStyle: 'hidden'`): macOS keeps inset traffic lights, Windows uses a themed `titleBarOverlay`. `electron/preload.cjs` sets `data-desktop` (platform) and `data-fullscreen` on `<html>`; CSS (end of `index.css`) makes the top 2.75rem a drag strip, `no-drag` for controls, shifts the wordmark right of the traffic lights (`--inset-left`) and the entries drawer below the Windows caption buttons (`--titlebar-h`). Colours follow the OS light/dark theme. No effect on the website.
 - 2026-12-23 — `ci`: added a dev branch per platform: `dev` (website), `dev-macos`, `dev-windows`. Pushes and PRs on them run the same CI (lint, typecheck, test, build); releases still only come from `v*` tags and build from `desktop-macos`/`desktop-windows`. Flow: work on a dev branch, then merge into its stable branch (`dev`→`main`, `dev-macos`→`desktop-macos`, `dev-windows`→`desktop-windows`).
