@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/ivanleopoldo/drawn/actions/workflows/ci-web.yml"><img alt="CI" src="https://github.com/ivanleopoldo/drawn/actions/workflows/ci-web.yml/badge.svg" /></a>
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green" />
   <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-ff5a1f" />
   <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" />
@@ -188,4 +189,4 @@ With the dev server running, open `/docs/mockups/mockup.html?scene=N` (1 to 10; 
 
 ## License
 
-No license has been chosen yet. All rights reserved until one is added.
+Released under the [MIT License](LICENSE).
