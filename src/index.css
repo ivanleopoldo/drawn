@@ -225,3 +225,24 @@
     border-radius: 2px;
   }
 }
+
+/* Desktop shell (Electron). electron/preload.cjs sets data-desktop to the platform and
+   data-fullscreen on macOS fullscreen. The OS window controls overlay the top corners,
+   so the app reserves room for them and turns the top strip into the drag handle. */
+html[data-desktop] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2.75rem;
+  z-index: 1;
+  -webkit-app-region: drag;
+}
+html[data-desktop] :is(button, input, textarea, select, aside, kbd) {
+  -webkit-app-region: no-drag;
+}
+html[data-desktop='darwin']:not([data-fullscreen]) {
+  --inset-left: 5.5rem; /* clears the traffic lights */
+}
+html[data-desktop='win32'] {
+  --titlebar-h: 2.75rem; /* native caption buttons sit top-right */
+}

@@ -413,7 +413,7 @@ export default function App() {
 
       {/* Wordmark */}
       <div
-        className={`pointer-events-none absolute left-6 top-5 flex items-baseline gap-2.5 text-sm tracking-[-0.01em] transition-opacity duration-500 ${
+        className={`pointer-events-none absolute left-[var(--inset-left,1.5rem)] top-5 flex items-baseline gap-2.5 text-sm tracking-[-0.01em] transition-opacity duration-500 ${
           spinning ? 'opacity-0' : 'opacity-100'
         }`}
       >
@@ -591,7 +591,7 @@ export default function App() {
         id="entries-drawer"
         aria-label="Entries"
         inert={!drawerOpen}
-        className={`absolute inset-y-3 right-3 z-50 flex flex-col rounded-[22px] border border-rule bg-surface shadow-[0_30px_80px_-20px_rgb(0_0_0/0.55)] transition-[transform,opacity,width] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none ${
+        className={`absolute bottom-3 right-3 top-[max(0.75rem,var(--titlebar-h,0px))] z-50 flex flex-col rounded-[22px] border border-rule bg-surface shadow-[0_30px_80px_-20px_rgb(0_0_0/0.55)] transition-[transform,opacity,width] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none ${
           drawerFull ? 'w-[calc(100%-1.5rem)]' : 'w-[min(24rem,calc(100%-1.5rem))]'
         } ${drawerOpen ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-8 opacity-0'}`}
       >
