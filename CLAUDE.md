@@ -129,6 +129,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-23 — `chore`: bump version to 0.2.0 (release v0.2.0: performance fixes, TypeScript, ESLint, long-entry winner fix, custom desktop title bar, signed + notarized DMG).
 - 2026-12-23 — `docs`: working agreement: do all new work on the dev branches and merge into the stable branches afterwards.
 - 2026-12-23 — `style(electron)`: more space between the macOS traffic lights and the wordmark (`--inset-left` 5.5rem → 7rem).
 - 2026-12-23 — `feat(electron)`: custom title bar so the desktop app blends into the design. The window is frameless (`titleBarStyle: 'hidden'`): macOS keeps inset traffic lights, Windows uses a themed `titleBarOverlay`. `electron/preload.cjs` sets `data-desktop` (platform) and `data-fullscreen` on `<html>`; CSS (end of `index.css`) makes the top 2.75rem a drag strip, `no-drag` for controls, shifts the wordmark right of the traffic lights (`--inset-left`) and the entries drawer below the Windows caption buttons (`--titlebar-h`). Colours follow the OS light/dark theme. No effect on the website.
