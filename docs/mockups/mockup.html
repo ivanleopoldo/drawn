@@ -26,6 +26,10 @@
   .sub { margin: 14px auto 0; max-width: 700px; font-size: 21px; line-height: 1.38; font-weight: 400; letter-spacing: -0.01em; color: #a1a1a6; }
   .orange .sub { color: rgba(255,255,255,.82); }
   .light .sub { color: #6e6e73; }
+  .chips { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+  .chip { padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: -0.005em; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+  .light .chip { background: rgba(0,0,0,.05); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .orange .chip { background: rgba(255,255,255,.2); }
   .win { position: absolute; border-radius: 12px; overflow: hidden; background: #161616;
     box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 50px 90px -20px rgba(0,0,0,.65), 0 14px 30px rgba(0,0,0,.35); }
   .win iframe { border: 0; transform-origin: 0 0; background: #161616; }
@@ -51,12 +55,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 if (!localStorage.getItem('mock:backup')) {
   localStorage.setItem('mock:backup', JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, localStorage.getItem(k)]))))
 }
-if (q.get('restore')) {
+const RESTORING = !!q.get('restore')
+if (RESTORING) {
   const b = JSON.parse(localStorage.getItem('mock:backup') || '{}')
   for (const k of KEYS) b[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, b[k])
   localStorage.removeItem('mock:backup')
   document.body.innerHTML = '<div id="note">Restored.</div>'
-  throw new Error('restored')
 }
 
 const FIRST = ['Ava','Noah','Mia','Liam','Zoe','Ethan','Luna','Kai','Ivy','Leo','Nora','Owen','Ruby','Theo','Maya','Felix','Iris','Jude','Cleo','Milo','Hana','Arlo','Esme','Rafa','Sana','Omar','Lena','Yuki','Diego','Priya']
@@ -157,13 +161,43 @@ const SCENES = {
       press(b, ' ', 'Space'); press(a, ' ', 'Space')
       await freezeAfter(b, 3000); await sleep(7000)
     } },
+  6: { theme: 'dark', eyebrow: 'Fair by design', title: 'Every name gets a fair shot.', chips: ['Cryptographic randomness', 'No modulo bias', 'Winner chosen before the spin'],
+    sub: 'The winner is decided first. The animation only lands on it.',
+    async build(c) {
+      const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'wheel' })
+      press(f, ' ', 'Space'); await freezeAfter(f, 2600)
+    } },
+  7: { theme: 'graphite', eyebrow: 'Built for scale', title: 'Ten thousand names. Zero lag.', chips: ['Virtualised carousels', '60 fps spins', 'Import .txt and .csv'],
+    sub: 'Drop in a whole mailing list. Drawn keeps every spin smooth.',
+    async build(c) {
+      const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'wheel', entries: names(10000) })
+      press(f, '3'); await sleep(500); press(f, ' ', 'Space'); await freezeAfter(f, 2200)
+    } },
+  8: { theme: 'orange', eyebrow: 'Celebrate', title: 'Winners deserve a moment.', chips: ['Fireworks', 'Confetti', 'Synthesised fanfare'],
+    sub: 'A big, bold reveal that looks great on a projector. No sound files, no network.',
+    async build(c) {
+      const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'vertical' })
+      press(f, '2'); await sleep(500); press(f, ' ', 'Space')
+    } },
+  9: { theme: 'light', eyebrow: 'Keyboard first', title: 'Your hands never leave the keys.', chips: ['Space to spin', 'E to edit', '1 2 3 to switch stage'],
+    sub: 'Every action has a shortcut, and the built-in help is one key away.',
+    async build(c) {
+      const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'wheel' })
+      press(f, '?'); await sleep(600)
+    } },
+  10: { theme: 'light', eyebrow: 'On iPhone and iPad', title: 'Swipe up. That’s it.', chips: ['Swipe to spin', 'Tap to stop', 'Swipe to dismiss'],
+    sub: 'Gestures replace shortcuts on touch, so the draw feels native in your hand.',
+    async build(c) {
+      const a = await phone(c, { x: 405, y: 262, scale: 0.7, mode: 'wheel' })
+      press(a, ' ', 'Space'); await sleep(8600)
+    } },
 }
 
-;(async () => {
+if (!RESTORING) (async () => {
   const n = Number(q.get('scene') || 1)
   const s = SCENES[n]
   const root = document.getElementById('root')
-  root.innerHTML = `<div class="canvas ${s.theme}"><div class="copy"><div class="eyebrow">${s.eyebrow}</div><h1>${s.title}</h1><p class="sub">${s.sub}</p></div></div>`
+  root.innerHTML = `<div class="canvas ${s.theme}"><div class="copy"><div class="eyebrow">${s.eyebrow}</div><h1>${s.title}</h1><p class="sub">${s.sub}</p>${s.chips ? '<div class="chips">' + s.chips.map((c) => '<span class="chip">' + c + '</span>').join('') + '</div>' : ''}</div></div>`
   await s.build(root.firstChild)
   document.title = 'ready ' + n
 })()

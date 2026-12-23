@@ -75,5 +75,6 @@
     "dmg": {
       "title": "Drawn ${version}"
     }
-  }
+  },
+  "license": "MIT"
 }
