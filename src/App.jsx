@@ -741,7 +741,7 @@ function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }) {
           id="winner-name"
           className="mt-8 animate-winner break-words text-[clamp(4.5rem,17vw,16rem)] font-[400] leading-[0.9] tracking-[-0.06em] [animation-delay:120ms] motion-reduce:animate-none"
         >
-          <span className="[text-shadow:0_0_90px_color-mix(in_oklab,var(--color-accent)_70%,transparent),0_0_22px_color-mix(in_oklab,var(--color-accent)_40%,transparent)]">{winner.name}</span>
+          <span className="[text-shadow:0_0_28px_color-mix(in_oklab,var(--color-accent)_45%,transparent)]">{winner.name}</span>
         </h2>
         <p className="mt-6 animate-rise text-base tabular-nums text-muted [animation-delay:480ms] motion-reduce:animate-none">
           Ticket #{(winner.index + 1).toLocaleString()} of {winner.total.toLocaleString()}
