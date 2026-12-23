@@ -1,25 +1,34 @@
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
-import { animate, mod } from './lib.js'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { animate, mod } from './lib'
+import type { StageHandle } from './types'
 
 // [fill, label] — a quiet two-tone wheel. Orange is reserved for the winning slice.
 // With an odd count the last slice would touch the first in the same tone, so it
 // takes a slightly different shade of the second.
-const GRAPHITE = ['#2c2c31', '#f4f1ea']
-const CREAM = ['#ece6da', '#18181b']
-const CREAM_ALT = ['#d3cab8', '#18181b']
-const WINNER = ['#ff5a1f', '#18181b']
+type Tone = readonly [fill: string, label: string]
+const GRAPHITE: Tone = ['#2c2c31', '#f4f1ea']
+const CREAM: Tone = ['#ece6da', '#18181b']
+const CREAM_ALT: Tone = ['#d3cab8', '#18181b']
+const WINNER: Tone = ['#ff5a1f', '#18181b']
 
-function colorFor(i, n) {
+function colorFor(i: number, n: number): Tone {
   if (n > 1 && n % 2 === 1 && i === n - 1) return CREAM_ALT
   return i % 2 === 0 ? GRAPHITE : CREAM
 }
 
-const wheelEase = (t) => 1 - Math.pow(1 - t, 4)
+const wheelEase = (t: number): number => 1 - Math.pow(1 - t, 4)
 
-export function Wheel({ entries, ref, onTick, landed = null }) {
-  const wrapRef = useRef(null)
-  const canvasRef = useRef(null)
-  const pointerRef = useRef(null)
+interface WheelProps {
+  entries: readonly string[]
+  ref?: Ref<StageHandle>
+  onTick?: (index: number) => void
+  landed?: number | null
+}
+
+export function Wheel({ entries, ref, onTick, landed = null }: WheelProps) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const pointerRef = useRef<SVGSVGElement>(null)
   const rotation = useRef(0)
   const lastFlap = useRef(0)
   const [size, setSize] = useState(0)
@@ -31,11 +40,14 @@ export function Wheel({ entries, ref, onTick, landed = null }) {
   }, [])
 
   useLayoutEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
     const ro = new ResizeObserver(([e]) => {
+      if (!e) return
       const { width, height } = e.contentRect
       setSize(Math.max(0, Math.floor(Math.min(width, height))))
     })
-    ro.observe(wrapRef.current)
+    ro.observe(el)
     return () => ro.disconnect()
   }, [])
 
@@ -47,6 +59,7 @@ export function Wheel({ entries, ref, onTick, landed = null }) {
     canvas.width = size * dpr
     canvas.height = size * dpr
     const ctx = canvas.getContext('2d')
+    if (!ctx) return
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, size, size)
     const c = size / 2
@@ -95,7 +108,7 @@ export function Wheel({ entries, ref, onTick, landed = null }) {
       ctx.textAlign = 'right'
       ctx.textBaseline = 'middle'
       for (let i = 0; i < n; i++) {
-        let label = entries[i]
+        let label = entries[i] ?? ''
         if (ctx.measureText(label).width > maxW) {
           while (label.length > 1 && ctx.measureText(label + '…').width > maxW) label = label.slice(0, -1)
           label += '…'
@@ -129,7 +142,7 @@ export function Wheel({ entries, ref, onTick, landed = null }) {
     () => ({
       spin(winner, { reduced, signal }) {
         const segDeg = 360 / n
-        const indexAt = (r) => Math.min(n - 1, Math.floor(mod(-r, 360) / segDeg))
+        const indexAt = (r: number): number => Math.min(n - 1, Math.floor(mod(-r, 360) / segDeg))
         // Cosmetic offset inside the already-chosen segment, so it doesn't always stop dead-centre.
         const jitter = n > 1 ? (Math.random() - 0.5) * 0.7 : 0
         const target = mod(-(winner + 0.5 + jitter) * segDeg, 360)
@@ -137,6 +150,7 @@ export function Wheel({ entries, ref, onTick, landed = null }) {
         const rf = r0 + mod(target - r0, 360) + (reduced ? 360 : 360 * 7)
         let last = indexAt(r0)
         const canvas = canvasRef.current
+        if (!canvas) return Promise.resolve(false)
         return animate({
           from: r0,
           to: rf,
