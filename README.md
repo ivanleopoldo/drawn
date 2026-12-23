@@ -80,10 +80,6 @@ Drawn is a raffle and giveaway picker. Paste your entries, press Space, and one 
 
 > The images are rendered from the real app by `docs/mockups/mockup.html`. See [Regenerating the images](#regenerating-the-images).
 
-### Updates
-
-The desktop apps update themselves through GitHub Releases (`electron-updater`). Press `?` and use the **Updates** section to choose **Automatic** (checks at launch and every 6 hours, downloads in the background, installs when you quit) or **Off** (Drawn never checks on its own; **Check now** still works). The web version needs no updater.
-
 ## Features
 
 - Wheel, vertical drum and horizontal carousel stages, switchable at any time
@@ -110,6 +106,10 @@ The desktop apps update themselves through GitHub Releases (`electron-updater`).
 ### Touch gestures
 
 Swipe up on the stage to spin, tap during a spin to cancel. On the winner screen, swipe up removes the winner and draws again, swipe down closes. Swipe down on the entries drawer header to close it.
+
+### Updates
+
+The desktop apps update themselves through GitHub Releases (`electron-updater`). Press `?` and use the **Updates** section to choose **Automatic** (checks at launch and every 6 hours, downloads in the background, installs when you quit) or **Off** (Drawn never checks on its own; **Check now** still works). The web version needs no updater.
 
 ## Download
 
