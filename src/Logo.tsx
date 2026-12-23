@@ -1,7 +1,7 @@
 // The Drawn mark: a lowercase "d" whose bowl is a wheel (hub included) and whose stem is the
 // pointer's post — one slice lit in the accent colour, the entry that got drawn.
 // Paired with "rawn" it reads as one word.
-export function LogoMark({ className = '' }) {
+export function LogoMark({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="4 4 52 56" className={className} aria-hidden>
       <path
@@ -15,7 +15,7 @@ export function LogoMark({ className = '' }) {
   )
 }
 
-export function Wordmark({ className = '' }) {
+export function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span
       role="img"
