@@ -62,10 +62,11 @@ jobs:
           fi
         env:
           HAS_CERT: ${{ secrets.MAC_CERT_P12 }}
-      - name: Upload DMGs to the release
+      - name: Upload DMGs and auto-update files to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" release/*.dmg --clobber --repo "$GITHUB_REPOSITORY"
+        # The zips and latest-mac.yml are what the in-app updater downloads.
+        run: gh release upload "$GITHUB_REF_NAME" release/*.dmg release/*.zip release/latest-mac.yml release/*.blockmap --clobber --repo "$GITHUB_REPOSITORY"
 
   windows:
     needs: notes
@@ -83,11 +84,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run desktop:dist
-      - name: Upload MSI to the release
+      - name: Upload installer and auto-update files to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" release/*.msi --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$GITHUB_REF_NAME" release/*.exe release/latest.yml release/*.blockmap --clobber --repo "$GITHUB_REPOSITORY"
 
   publish:
     needs: [macos, windows]

@@ -29,7 +29,7 @@ import {
   secureRandomInt,
   shuffle,
 } from './lib'
-import type { Mode, StageHandle, Swipe, WinnerRecord } from './types'
+import type { Mode, StageHandle, Swipe, UpdateState, WinnerRecord } from './types'
 
 const DEFAULT_ENTRIES = [
   'Ava Okafor', 'Noah Lindqvist', 'Mia Moreau', 'Liam Tanaka', 'Zoe Reyes', 'Ethan Novak',
@@ -965,8 +965,89 @@ function HelpPopover({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
+        <UpdatesSection />
       </div>
     </>
+  )
+}
+
+const UPDATE_BTN =
+  'rounded-full border border-rule px-3 py-1 text-xs text-foreground transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-accent'
+
+/** Desktop only: choose between automatic updates and none, and check by hand. Renders nothing on the web. */
+function UpdatesSection() {
+  const bridge = window.drawnDesktop?.updates
+  const [state, setState] = useState<UpdateState | null>(null)
+
+  useEffect(() => {
+    if (!bridge) return
+    let live = true
+    void bridge.get().then((s) => live && setState(s))
+    const off = bridge.onState((s) => live && setState(s))
+    return () => {
+      live = false
+      off()
+    }
+  }, [bridge])
+
+  if (!bridge || !state) return null
+  const { mode, status, current, version, percent } = state
+
+  const line =
+    status === 'checking' ? 'Checking for updates…'
+    : status === 'available' ? `Version ${version ?? ''} is available`
+    : status === 'downloading' ? `Downloading ${version ?? ''}… ${Math.round(percent ?? 0)}%`
+    : status === 'ready' ? `Version ${version ?? ''} is ready to install`
+    : status === 'error' ? 'Couldn’t check for updates'
+    : status === 'uptodate' ? `You’re up to date · v${current}`
+    : `Version ${current}`
+
+  return (
+    <div className="mt-4 border-t border-rule pt-4">
+      <p className="text-xs uppercase tracking-[0.16em] text-muted">Updates</p>
+      <div role="radiogroup" aria-label="Updates" className="mt-3 grid grid-cols-2 rounded-full border border-rule p-0.5 text-sm">
+        {(
+          [
+            ['auto', 'Automatic'],
+            ['off', 'Off'],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={mode === value}
+            onClick={() => void bridge.setMode(value).then((s) => s && setState(s))}
+            className={`rounded-full px-3 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+              mode === value ? 'bg-foreground text-background' : 'text-muted hover:text-foreground'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">
+        {mode === 'auto' ? 'Updates download in the background and install when you quit.' : 'Drawn never checks on its own.'}
+      </p>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <span className="text-sm" aria-live="polite">
+          {line}
+        </span>
+        {status === 'available' ? (
+          <button type="button" className={UPDATE_BTN} onClick={() => void bridge.download()}>
+            Download
+          </button>
+        ) : status === 'ready' ? (
+          <button type="button" className={UPDATE_BTN} onClick={() => void bridge.install()}>
+            Restart
+          </button>
+        ) : status === 'checking' || status === 'downloading' ? null : (
+          <button type="button" className={UPDATE_BTN} onClick={() => void bridge.check()}>
+            Check now
+          </button>
+        )}
+      </div>
+    </div>
   )
 }
 
