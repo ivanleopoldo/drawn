@@ -191,6 +191,17 @@ const SCENES = {
       const a = await phone(c, { x: 405, y: 262, scale: 0.7, mode: 'wheel' })
       press(a, ' ', 'Space'); await sleep(8600)
     } },
+  11: { theme: 'graphite', eyebrow: 'Updates', title: 'Always up to date. Or not.', chips: ['Automatic updates', 'Turn them off', 'Check any time'],
+    sub: 'You decide whether Drawn updates itself.',
+    async build(c) {
+      const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'wheel' })
+      // Stand-in for the Electron preload bridge so the real Updates UI renders.
+      let state = { mode: 'auto', status: 'ready', current: '0.2.0', version: '0.3.0', percent: 100 }
+      f.contentWindow.drawnDesktop = { updates: {
+        get: async () => state, setMode: async (m) => (state = { ...state, mode: m }), check: async () => {},
+        download: async () => {}, install: async () => {}, onState: () => () => {} } }
+      press(f, '?'); await sleep(600)
+    } },
 }
 
 if (!RESTORING) (async () => {
