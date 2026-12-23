@@ -1,6 +1,7 @@
 import { app, BrowserWindow, Menu, nativeTheme, shell } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { setupUpdater } from './updater.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const isMac = process.platform === 'darwin'
@@ -76,6 +77,7 @@ function createWindow() {
 app.whenReady().then(() => {
   if (!isMac) Menu.setApplicationMenu(null)
   createWindow()
+  setupUpdater(() => BrowserWindow.getAllWindows())
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
