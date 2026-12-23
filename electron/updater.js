@@ -37,11 +37,12 @@ function writeMode(mode) {
 
 /** @param {() => import('electron').BrowserWindow[]} getWindows */
 export function setupUpdater(getWindows) {
-  // Unpackaged runs (npm run desktop) have no app-update.yml: the UI hides itself when get() is null.
+  // Unpackaged runs (npm run desktop) have no app-update.yml, so nothing is ever checked there.
+  // The UI still shows the section, with status 'dev'.
   const enabled = app.isPackaged
   let mode = readMode()
   /** @type {{status: string, version?: string, percent?: number}} */
-  let progress = { status: 'idle' }
+  let progress = { status: enabled ? 'idle' : 'dev' }
   let timer
 
   const state = () => ({ mode, current: app.getVersion(), ...progress })
@@ -51,8 +52,16 @@ export function setupUpdater(getWindows) {
     push()
   }
 
-  ipcMain.handle('updates:get', () => (enabled ? state() : null))
-  if (!enabled) return
+  ipcMain.handle('updates:get', () => state())
+  if (!enabled) {
+    ipcMain.handle('updates:set-mode', (_event, next) => {
+      mode = next === 'off' ? 'off' : 'auto'
+      writeMode(mode)
+      return state()
+    })
+    for (const channel of ['check', 'download', 'install']) ipcMain.handle(`updates:${channel}`, () => {})
+    return
+  }
 
   autoUpdater.autoDownload = mode === 'auto'
   autoUpdater.autoInstallOnAppQuit = mode === 'auto'
