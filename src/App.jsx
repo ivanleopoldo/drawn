@@ -394,7 +394,7 @@ export default function App() {
       </div>
 
       {mode === 'wheel' && n > LARGE_LIST && !spinning && !winner && (
-        <div className="absolute bottom-[5.5rem] left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border border-rule bg-background/90 py-1.5 pl-4 pr-1.5 text-sm shadow-lg backdrop-blur sm:whitespace-nowrap">
+        <div className="absolute bottom-[5.5rem] left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border border-rule bg-background/90 py-1.5 pl-4 pr-1.5 text-sm shadow-lg sm:whitespace-nowrap">
           <span className="text-muted">
             Large list<span className="max-sm:hidden"> — names get hard to read on a wheel</span>.
           </span>
@@ -416,7 +416,7 @@ export default function App() {
 
       {/* Dock */}
       <div
-        className={`absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-0.5 rounded-full border border-rule bg-surface/85 p-1 sm:bottom-5 sm:gap-1 sm:p-1.5 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.5)] backdrop-blur-xl transition-opacity duration-500 ${
+        className={`absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-0.5 rounded-full border border-rule bg-surface/95 p-1 sm:bottom-5 sm:gap-1 sm:p-1.5 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.5)] transition-opacity duration-500 ${
           winner ? 'pointer-events-none opacity-0' : spinning ? 'opacity-70 hover:opacity-100' : 'opacity-100'
         }`}
       >
@@ -469,7 +469,7 @@ export default function App() {
               volOpen ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-1 opacity-0'
             }`}
           >
-            <div className="flex items-center gap-2.5 rounded-full border border-rule bg-background/95 py-1.5 pl-1.5 pr-4 shadow-lg backdrop-blur">
+            <div className="flex items-center gap-2.5 rounded-full border border-rule bg-background/95 py-1.5 pl-1.5 pr-4 shadow-lg">
               <button
                 type="button"
                 onClick={() => setSound((s) => !s)}
@@ -688,7 +688,7 @@ function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }) {
       aria-modal="true"
       aria-labelledby="winner-name"
       {...swipe}
-      className="absolute inset-0 z-20 touch-none grid animate-fade place-items-center overflow-hidden bg-background/92 backdrop-blur-xl motion-reduce:animate-none"
+      className="absolute inset-0 z-20 touch-none grid animate-fade place-items-center overflow-hidden bg-background/95 motion-reduce:animate-none"
     >
       <div
         aria-hidden
@@ -699,7 +699,7 @@ function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }) {
       <Celebration fx={fx} />
       {confirmKeep && (
         <div
-          className="absolute inset-0 z-10 grid place-items-center bg-black/60 px-6 backdrop-blur-sm"
+          className="absolute inset-0 z-10 grid place-items-center bg-black/70 px-6"
           onPointerDown={(e) => e.stopPropagation()}
           onPointerUp={(e) => e.stopPropagation()}
           onKeyDown={(e) => {
@@ -741,7 +741,7 @@ function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }) {
           id="winner-name"
           className="mt-8 animate-winner break-words text-[clamp(4.5rem,17vw,16rem)] font-[400] leading-[0.9] tracking-[-0.06em] [animation-delay:120ms] motion-reduce:animate-none"
         >
-          <span className="animate-breathe motion-reduce:animate-none">{winner.name}</span>
+          <span className="[text-shadow:0_0_90px_color-mix(in_oklab,var(--color-accent)_70%,transparent),0_0_22px_color-mix(in_oklab,var(--color-accent)_40%,transparent)]">{winner.name}</span>
         </h2>
         <p className="mt-6 animate-rise text-base tabular-nums text-muted [animation-delay:480ms] motion-reduce:animate-none">
           Ticket #{(winner.index + 1).toLocaleString()} of {winner.total.toLocaleString()}
@@ -885,7 +885,7 @@ function HelpPopover({ onClose }) {
         id="help-popover"
         role="dialog"
         aria-label="Keyboard shortcuts"
-        className="absolute bottom-[5.75rem] left-1/2 z-40 w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 animate-rise rounded-2xl border border-rule bg-surface/95 p-4 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.55)] backdrop-blur-xl motion-reduce:animate-none"
+        className="absolute bottom-[5.75rem] left-1/2 z-40 w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 animate-rise rounded-2xl border border-rule bg-surface p-4 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.55)] motion-reduce:animate-none"
       >
         <p className="text-xs uppercase tracking-[0.16em] text-muted">Shortcuts</p>
         <ul className="mt-3 space-y-2">
