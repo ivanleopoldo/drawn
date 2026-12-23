@@ -129,6 +129,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-23 — `docs`: added a README (logo, tagline, badges, tour, features, shortcuts, build from source, release flow) and five Apple-HIG style mockups in `docs/mockups/` (`01-wheel` … `05-mobile`, 1600×1251 PNG). They are rendered from the live app by `docs/mockups/mockup.html?scene=N` (macOS/iPhone frames, synthetic key presses, `freezeAfter()` freezes rAF for a deterministic mid-spin shot; `?restore=1` restores the preview's localStorage). Screenshots in Gui lag a frame or two: wait, then shoot twice.
 - 2026-12-23 — `chore`: bump version to 0.2.0 (release v0.2.0: performance fixes, TypeScript, ESLint, long-entry winner fix, custom desktop title bar, signed + notarized DMG).
 - 2026-12-23 — `docs`: working agreement: do all new work on the dev branches and merge into the stable branches afterwards.
 - 2026-12-23 — `style(electron)`: more space between the macOS traffic lights and the wordmark (`--inset-left` 5.5rem → 7rem).

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>Drawn · mockup source</title>
+<!--
+  Source for the README mockups. Open it through the dev server:
+    /docs/mockups/mockup.html?scene=1   (1–5)
+  Each scene embeds the live app in iframes (macOS window / iPhone frames), drives it with
+  synthetic key presses, and is screenshotted at 1120×876 @2x. ?restore=1 puts back the
+  localStorage this page overwrote.
+-->
+<style>
+  :root { --accent: #ff5a1f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif; -webkit-font-smoothing: antialiased; }
+  .canvas { position: relative; width: 1120px; height: 876px; overflow: hidden; }
+  .canvas.dark { color: #f5f5f7; background: radial-gradient(900px 520px at 50% 108%, #4a1f0e 0%, #17110e 45%, #0b0b0c 100%); }
+  .canvas.graphite { color: #f5f5f7; background: radial-gradient(800px 500px at 15% -10%, #2d2d31 0%, #141416 55%, #0a0a0b 100%); }
+  .canvas.orange { color: #fff; background: linear-gradient(160deg, #ff7a3d 0%, #ff5a1f 40%, #b8320a 100%); }
+  .canvas.light { color: #1d1d1f; background: linear-gradient(180deg, #fbfbfd 0%, #eceef2 100%); }
+  .copy { position: absolute; top: 56px; left: 0; right: 0; text-align: center; }
+  .eyebrow { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: var(--accent); }
+  .orange .eyebrow { color: rgba(255,255,255,.85); }
+  h1 { margin: 8px 0 0; font-size: 58px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; }
+  .sub { margin: 14px auto 0; max-width: 700px; font-size: 21px; line-height: 1.38; font-weight: 400; letter-spacing: -0.01em; color: #a1a1a6; }
+  .orange .sub { color: rgba(255,255,255,.82); }
+  .light .sub { color: #6e6e73; }
+  .win { position: absolute; border-radius: 12px; overflow: hidden; background: #161616;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 50px 90px -20px rgba(0,0,0,.65), 0 14px 30px rgba(0,0,0,.35); }
+  .win iframe { border: 0; transform-origin: 0 0; background: #161616; }
+  .lights { position: absolute; display: flex; z-index: 5; pointer-events: none; }
+  .lights i { display: block; border-radius: 50%; }
+  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+  .phone { position: absolute; background: #0b0b0c; border-radius: 52px; padding: 11px;
+    box-shadow: 0 0 0 2px #3a3a3c, 0 0 0 3px #111, 0 40px 80px -20px rgba(0,0,0,.45), 0 14px 30px rgba(0,0,0,.25); }
+  .phone .screen { position: relative; overflow: hidden; border-radius: 42px; background: #161616; }
+  .phone iframe { border: 0; transform-origin: 0 0; }
+  .phone .island { position: absolute; top: 10px; left: 50%; width: 92px; height: 27px; margin-left: -46px; background: #000; border-radius: 14px; z-index: 5; }
+  .phone .bar { position: absolute; bottom: 7px; left: 50%; width: 118px; height: 4px; margin-left: -59px; border-radius: 2px; background: rgba(255,255,255,.55); z-index: 5; }
+  #note { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; font: 20px -apple-system, sans-serif; }
+</style>
+<body>
+<div id="root"></div>
+<script>
+const KEYS = ['drawn:entries', 'drawn:mode', 'drawn:sound', 'drawn:volume', 'drawn:history']
+const q = new URLSearchParams(location.search)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// --- keep the preview's own saved state safe -------------------------------------------------
+if (!localStorage.getItem('mock:backup')) {
+  localStorage.setItem('mock:backup', JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, localStorage.getItem(k)]))))
+}
+if (q.get('restore')) {
+  const b = JSON.parse(localStorage.getItem('mock:backup') || '{}')
+  for (const k of KEYS) b[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, b[k])
+  localStorage.removeItem('mock:backup')
+  document.body.innerHTML = '<div id="note">Restored.</div>'
+  throw new Error('restored')
+}
+
+const FIRST = ['Ava','Noah','Mia','Liam','Zoe','Ethan','Luna','Kai','Ivy','Leo','Nora','Owen','Ruby','Theo','Maya','Felix','Iris','Jude','Cleo','Milo','Hana','Arlo','Esme','Rafa','Sana','Omar','Lena','Yuki','Diego','Priya']
+const LAST = ['Okafor','Lindqvist','Moreau','Tanaka','Reyes','Novak','Haddad','Castillo','Brennan','Silva','Kowalski','Nguyen','Adeyemi','Fischer','Romano','Park','Duarte','Ivanova','Mensah','Whitlock','Abara','Sato','Varga','Quinn','Achebe','Larsen','Ortega','Bianchi','Khan','Delacroix']
+const names = (n) => Array.from({ length: n }, (_, i) => `${FIRST[i % 30]} ${LAST[(Math.floor(i / 30) + i) % 30]}${i >= 900 ? ' ' + Math.floor(i / 900) : ''}`)
+const DEFAULT = names(16)
+
+function setState({ mode, entries = DEFAULT, history = [] }) {
+  localStorage.setItem('drawn:mode', JSON.stringify(mode))
+  localStorage.setItem('drawn:entries', JSON.stringify(entries.join('\n')))
+  localStorage.setItem('drawn:sound', 'false')
+  localStorage.setItem('drawn:history', JSON.stringify(history))
+}
+
+function frameLoaded(f) {
+  return new Promise((res) => f.addEventListener('load', async () => { await sleep(500); res() }))
+}
+const press = (f, key, code = key) =>
+  f.contentWindow.dispatchEvent(new f.contentWindow.KeyboardEvent('keydown', { key, code, bubbles: true }))
+
+// Freeze an iframe's animation loop mid-spin so a screenshot is deterministic.
+async function freezeAfter(f, ms) { await sleep(ms); f.contentWindow.requestAnimationFrame = () => 0 }
+
+async function macWindow(parent, { x, y, w, h, scale, mode, entries, history, z = 1 }) {
+  setState({ mode, entries, history })
+  const win = Object.assign(document.createElement('div'), { className: 'win' })
+  Object.assign(win.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', zIndex: z })
+  const f = document.createElement('iframe')
+  Object.assign(f.style, { width: w / scale + 'px', height: h / scale + 'px', transform: `scale(${scale})` })
+  f.src = '/'
+  win.append(f)
+  const lights = document.createElement('div')
+  lights.className = 'lights'
+  Object.assign(lights.style, { left: 20 * scale + 'px', top: 22 * scale + 'px', gap: 8 * scale + 'px' })
+  for (let i = 0; i < 3; i++) { const d = document.createElement('i'); d.style.width = d.style.height = 12 * scale + 'px'; lights.append(d) }
+  win.append(lights)
+  parent.append(win)
+  const loaded = frameLoaded(f)
+  await loaded
+  f.contentDocument.documentElement.dataset.desktop = 'darwin'
+  return f
+}
+
+async function phone(parent, { x, y, scale, mode, entries, history }) {
+  setState({ mode, entries, history })
+  const W = 390, H = 844
+  const p = Object.assign(document.createElement('div'), { className: 'phone' })
+  Object.assign(p.style, { left: x + 'px', top: y + 'px' })
+  const s = Object.assign(document.createElement('div'), { className: 'screen' })
+  Object.assign(s.style, { width: W * scale + 'px', height: H * scale + 'px' })
+  const f = document.createElement('iframe')
+  Object.assign(f.style, { position: 'absolute', top: '36px', left: 0, width: W + 'px', height: (H - 36 / scale) + 'px', transform: `scale(${scale})` })
+  f.src = '/'
+  s.append(f)
+  s.insertAdjacentHTML('beforeend', '<div class="island"></div><div class="bar"></div>')
+  p.append(s)
+  parent.append(p)
+  await frameLoaded(f)
+  return f
+}
+
+const SCENES = {
+  1: { theme: 'dark', eyebrow: 'Wheel', title: 'Pick a winner. Beautifully.',
+    sub: 'A raffle wheel that feels like it belongs on your Mac. One spin, one fair draw.',
+    async build(c) {
+      const f = await macWindow(c, { x: 100, y: 262, w: 920, h: 575, scale: 0.8, mode: 'wheel' })
+      press(f, ' ', 'Space')
+      await freezeAfter(f, 2600)
+    } },
+  2: { theme: 'light', eyebrow: 'Carousels', title: 'Three ways to spin.',
+    sub: 'Wheel, drum or card carousel. Pick the stage that fits the room.',
+    async build(c) {
+      const b = await macWindow(c, { x: 380, y: 258, w: 680, h: 425, scale: 0.6, mode: 'horizontal', z: 1 })
+      const a = await macWindow(c, { x: 60, y: 330, w: 470, h: 505, scale: 0.62, mode: 'vertical', z: 2 })
+      press(b, '3'); press(a, '2'); await sleep(500)
+      press(b, ' ', 'Space'); press(a, ' ', 'Space')
+      await freezeAfter(a, 2600); await freezeAfter(b, 0)
+    } },
+  3: { theme: 'orange', eyebrow: 'Winner', title: 'Make the moment count.',
+    sub: 'Fireworks, confetti and a fanfare. Space draws again, Esc closes.',
+    async build(c) {
+      const f = await macWindow(c, { x: 100, y: 262, w: 920, h: 575, scale: 0.8, mode: 'wheel' })
+      press(f, ' ', 'Space')
+    } },
+  4: { theme: 'graphite', eyebrow: 'Entries', title: 'Paste. Import. Draw.',
+    sub: 'Ten thousand names? Drop them in. Every winner is logged.',
+    async build(c) {
+      const h = ['Mia Moreau', 'Kai Castillo', 'Yuki Reyes', 'Priya Brennan', 'Diego Tanaka'].map((name, i) => ({ name, index: i, total: 10000, at: Date.now() - (i + 1) * 61000, draw: 5 - i }))
+      const f = await macWindow(c, { x: 100, y: 262, w: 920, h: 575, scale: 0.8, mode: 'wheel', entries: names(10000), history: h })
+      press(f, 'e')
+    } },
+  5: { theme: 'light', eyebrow: 'iPhone & iPad', title: 'Draw anywhere.',
+    sub: 'Swipe up to spin. Tap to stop. The same fair draw, tuned for touch.',
+    async build(c) {
+      const hist = []
+      const a = await phone(c, { x: 261, y: 250, scale: 0.66, mode: 'wheel' })
+      const b = await phone(c, { x: 580, y: 288, scale: 0.66, mode: 'wheel' })
+      press(b, ' ', 'Space'); press(a, ' ', 'Space')
+      await freezeAfter(b, 3000); await sleep(7000)
+    } },
+}
+
+;(async () => {
+  const n = Number(q.get('scene') || 1)
+  const s = SCENES[n]
+  const root = document.getElementById('root')
+  root.innerHTML = `<div class="canvas ${s.theme}"><div class="copy"><div class="eyebrow">${s.eyebrow}</div><h1>${s.title}</h1><p class="sub">${s.sub}</p></div></div>`
+  await s.build(root.firstChild)
+  document.title = 'ready ' + n
+})()
+</script>
