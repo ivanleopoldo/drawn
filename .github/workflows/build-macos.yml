@@ -2,9 +2,9 @@ name: CI (macOS test + DMG)
 on:
   workflow_dispatch:
   pull_request:
-    branches: [desktop-macos]
+    branches: [desktop-macos, dev-macos]
   push:
-    branches: [desktop-macos]
+    branches: [desktop-macos, dev-macos]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
