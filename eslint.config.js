@@ -23,7 +23,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ['electron/**/*.js', 'eslint.config.js'],
+    files: ['electron/**/*.{js,cjs}', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ['**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
 )
