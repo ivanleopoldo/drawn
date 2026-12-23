@@ -187,9 +187,10 @@ export function Wheel({ entries, ref, onTick, landed = null }) {
     <div ref={wrapRef} className="absolute inset-0 grid place-items-center p-10">
       <div className="relative" style={{ width: size, height: size }}>
         <div className="absolute -inset-3 rounded-full border border-rule" />
+        <div aria-hidden className="absolute inset-0 rounded-full shadow-[0_30px_80px_-30px_rgb(0_0_0/0.45)]" />
         <canvas
           ref={canvasRef}
-          className="block rounded-full shadow-[0_30px_80px_-30px_rgb(0_0_0/0.45)]"
+          className="relative block will-change-transform"
           style={{ width: size, height: size, transform: `rotate(${rotation.current}deg)` }}
           aria-label={`Wheel with ${n} entries`}
           role="img"

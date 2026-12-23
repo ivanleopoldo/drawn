@@ -21,7 +21,7 @@ export function Celebration({ fx }) {
     let W = 0
     let H = 0
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       W = canvas.clientWidth
       H = canvas.clientHeight
       canvas.width = W * dpr
