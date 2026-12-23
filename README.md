@@ -36,30 +36,49 @@ Most raffle tools look like spreadsheets with a spinner. Drawn is built to feel 
 
 ## Tour
 
+### What it is
+
+Drawn is a raffle and giveaway picker. Paste your entries, press Space, and one name comes out, with a reveal worth showing a room.
+
+<p align="center">
+  <img src="docs/mockups/01-wheel.png" alt="Pick a winner. Beautifully." width="760" />
+</p>
+
+### How it works
+
 <table>
   <tr>
-    <td width="50%"><img src="docs/mockups/02-carousels.png" alt="Vertical drum and horizontal card carousel" /></td>
-    <td width="50%"><img src="docs/mockups/03-winner.png" alt="Winner reveal with balloons" /></td>
+    <td width="50%"><img src="docs/store/01-fair.png" alt="Every name gets a fair shot" /></td>
+    <td width="50%"><img src="docs/mockups/04-entries.png" alt="Paste. Import. Draw." /></td>
   </tr>
   <tr>
-    <td align="center"><b>Three ways to spin</b><br />Wheel, drum or card carousel.</td>
-    <td align="center"><b>Make the moment count</b><br />Space draws again, Esc closes.</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/mockups/04-entries.png" alt="Entries drawer with 10,000 names and a winners list" /></td>
-    <td width="50%"><img src="docs/mockups/05-mobile.png" alt="Drawn on two iPhones" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Paste. Import. Draw.</b><br />10k names, a winners log, one click tools.</td>
-    <td align="center"><b>Draw anywhere</b><br />Swipe up to spin, tap to stop.</td>
+    <td align="center"><b>Fair by design</b><br />The winner is chosen first with secure randomness. The animation only lands on it.</td>
+    <td align="center"><b>Paste. Import. Draw.</b><br />One name per line, up to 10k and beyond, with a log of every winner.</td>
   </tr>
 </table>
 
-> The images are rendered from the real app, using `docs/mockups/mockup.html`. See [Regenerating the mockups](#regenerating-the-mockups).
+### How it looks
 
-### Feature images
+<table>
+  <tr>
+    <td width="50%"><img src="docs/mockups/02-carousels.png" alt="Three ways to spin" /></td>
+    <td width="50%"><img src="docs/store/02-celebrate.png" alt="Winners deserve a moment" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Three ways to spin</b><br />Wheel, vertical drum or card carousel.</td>
+    <td align="center"><b>Winners deserve a moment</b><br />A huge name, fireworks, confetti and a fanfare.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/mockups/05-mobile.png" alt="Draw anywhere" /></td>
+    <td width="50%"><img src="docs/store/03-privacy.png" alt="Your list stays yours" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Draw anywhere</b><br />Swipe up to spin, tap to stop. Made for touch too.</td>
+    <td align="center"><b>Private by design</b><br />No account, no servers. Entries and winners stay on your device.</td>
+  </tr>
+</table>
 
-App Store style feature graphics (headline, feature chips, device frame) live in [`docs/store/`](docs/store): `01-fair`, `02-scale`, `03-celebrate`, `04-keyboard`, `05-touch`, `06-updates`. They come from scenes 6 to 11 of `docs/mockups/mockup.html`.
+> The images are rendered from the real app by `docs/mockups/mockup.html`. See [Regenerating the images](#regenerating-the-images).
 
 ### Updates
 
@@ -187,9 +206,9 @@ Stack: React 19, Vite 8, Tailwind CSS v4, TypeScript, and `@fontsource-variable/
 
 macOS builds are signed and notarized when these repository secrets exist: `MAC_CERT_P12` (base64 Developer ID Application certificate), `MAC_CERT_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`. Without them the workflow falls back to an unsigned DMG.
 
-### Regenerating the mockups
+### Regenerating the images
 
-With the dev server running, open `/docs/mockups/mockup.html?scene=N` (1 to 10; 1 to 5 are the README tour, 6 to 11 the feature images) and capture the page at 1120 × 876 (@2x). The page embeds the live app in macOS and iPhone frames and drives it with synthetic key presses. Open `?restore=1` afterwards to restore the browser's saved entries and settings.
+With the dev server running, open `/docs/mockups/mockup.html?scene=N` (1 to 5 are the `docs/mockups/` images, 6 to 8 the `docs/store/` images) and capture the page at 1120 × 876 (@2x). The page embeds the live app in macOS and iPhone frames and drives it with synthetic key presses. Open `?restore=1` afterwards to restore the browser's saved entries and settings.
 
 ## License
 
