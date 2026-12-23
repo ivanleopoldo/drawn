@@ -25,6 +25,7 @@ Written at the end of the original build conversation so a fresh session can pic
 | --- | --- |
 | `main` | **The website** (the web app; the source of truth for all shared app code) plus `.gitignore`, `.env.example`, `.claude/settings.json` and this file. Web changes land here first, then get merged into the desktop branches. |
 | `desktop-macos` | Electron wrapper. electron-builder builds `.dmg` (arm64 and x64). CI workflow `.github/workflows/build-macos.yml`. |
+| `dev`, `dev-macos`, `dev-windows` | Integration branches for the website, macOS and Windows. CI runs on them; merge into `main` / `desktop-macos` / `desktop-windows` when green. |
 | `desktop-windows` | Electron wrapper. electron-builder builds `.msi` (x64). CI workflow `.github/workflows/build-windows.yml`. |
 
 - Both desktop branches share `electron/main.js`, `build/icon.png` (1024px, made from `public/favicon.svg`) and `vite.config.js` with `base: './'` (needed for `file://`).
@@ -127,6 +128,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-23 — `ci`: added a dev branch per platform: `dev` (website), `dev-macos`, `dev-windows`. Pushes and PRs on them run the same CI (lint, typecheck, test, build); releases still only come from `v*` tags and build from `desktop-macos`/`desktop-windows`. Flow: work on a dev branch, then merge into its stable branch (`dev`→`main`, `dev-macos`→`desktop-macos`, `dev-windows`→`desktop-windows`).
 - 2026-12-23 — `chore`: `release` (electron-builder output, GBs of installers) is now gitignored on `main` too. A `git add -A` had staged it; the unpushed commits were rewritten to drop it (GitHub rejects files over 100 MB). Never `git add -A` blindly: check `git status` for `release/` first.
 - 2026-12-23 — `chore`: added ESLint 9 flat config (`eslint.config.js`: eslint recommended, typescript-eslint, jsx-a11y, react-hooks `rules-of-hooks` + `exhaustive-deps`; `consistent-type-imports` and `no-non-null-assertion` on) and `npm run lint`, run in CI before typecheck. Pinned TypeScript to ~6.0 and ESLint to ^9 because typescript-eslint does not support TS 7 yet and jsx-a11y does not support ESLint 10. `jsx-a11y/no-autofocus` is off on purpose (dialogs focus their primary action). The React Compiler-style react-hooks rules are not enabled: the app relies on mutable refs during render in a few places.
 - 2026-12-23 — `fix(winner)`: very long entries no longer overflow the reveal. The winner name scales by length (`winnerSize`: 9rem max for short names, down to 1.875rem for 70+ chars, was up to 16rem), is clamped to 4 lines with the full text in `title`, wraps anywhere, and the content column scrolls internally as a last resort. The Keep dialog clamps the name; the "Space removes the winner…" hint no longer repeats the name (redundant).
