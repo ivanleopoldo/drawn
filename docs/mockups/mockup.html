@@ -167,40 +167,17 @@ const SCENES = {
       const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'wheel' })
       press(f, ' ', 'Space'); await freezeAfter(f, 2600)
     } },
-  7: { theme: 'graphite', eyebrow: 'Built for scale', title: 'Ten thousand names. Zero lag.', chips: ['Virtualised carousels', '60 fps spins', 'Import .txt and .csv'],
-    sub: 'Drop in a whole mailing list. Drawn keeps every spin smooth.',
-    async build(c) {
-      const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'wheel', entries: names(10000) })
-      press(f, '3'); await sleep(500); press(f, ' ', 'Space'); await freezeAfter(f, 2200)
-    } },
-  8: { theme: 'orange', eyebrow: 'Celebrate', title: 'Winners deserve a moment.', chips: ['Fireworks', 'Confetti', 'Synthesised fanfare'],
+  7: { theme: 'orange', eyebrow: 'Celebrate', title: 'Winners deserve a moment.', chips: ['Fireworks', 'Confetti', 'Synthesised fanfare'],
     sub: 'A big, bold reveal that looks great on a projector. No sound files, no network.',
     async build(c) {
       const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'vertical' })
       press(f, '2'); await sleep(500); press(f, ' ', 'Space')
     } },
-  9: { theme: 'light', eyebrow: 'Keyboard first', title: 'Your hands never leave the keys.', chips: ['Space to spin', 'E to edit', '1 2 3 to switch stage'],
-    sub: 'Every action has a shortcut, and the built-in help is one key away.',
+  8: { theme: 'graphite', eyebrow: 'Private by design', title: 'Your list stays yours.', chips: ['No account', 'No servers', 'Works offline'],
+    sub: 'Entries and winners stay on your device. Nothing is uploaded.',
     async build(c) {
-      const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'wheel' })
-      press(f, '?'); await sleep(600)
-    } },
-  10: { theme: 'light', eyebrow: 'On iPhone and iPad', title: 'Swipe up. That’s it.', chips: ['Swipe to spin', 'Tap to stop', 'Swipe to dismiss'],
-    sub: 'Gestures replace shortcuts on touch, so the draw feels native in your hand.',
-    async build(c) {
-      const a = await phone(c, { x: 405, y: 262, scale: 0.7, mode: 'wheel' })
-      press(a, ' ', 'Space'); await sleep(8600)
-    } },
-  11: { theme: 'graphite', eyebrow: 'Updates', title: 'Always up to date. Or not.', chips: ['Automatic updates', 'Turn them off', 'Check any time'],
-    sub: 'You decide whether Drawn updates itself.',
-    async build(c) {
-      const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'wheel' })
-      // Stand-in for the Electron preload bridge so the real Updates UI renders.
-      let state = { mode: 'auto', status: 'ready', current: '0.2.0', version: '0.3.0', percent: 100 }
-      f.contentWindow.drawnDesktop = { updates: {
-        get: async () => state, setMode: async (m) => (state = { ...state, mode: m }), check: async () => {},
-        download: async () => {}, install: async () => {}, onState: () => () => {} } }
-      press(f, '?'); await sleep(600)
+      const f = await macWindow(c, { x: 120, y: 300, w: 880, h: 530, scale: 0.78, mode: 'wheel', history: [] })
+      press(f, 'e'); await sleep(900)
     } },
 }
 
