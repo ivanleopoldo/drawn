@@ -707,8 +707,6 @@ function Readout({ hook }: { hook: RefObject<((name: string | null) => void) | n
   )
 }
 
-const shortName = (name: string, max = 28): string => (name.length > max ? `${name.slice(0, max - 1).trimEnd()}…` : name)
-
 /** Scale the winner's name down as it gets longer so it always fits on screen. */
 function winnerSize(name: string): string {
   const len = name.length
@@ -833,7 +831,7 @@ function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }: WinnerRevealP
             </kbd>{' '}
             removes
           </span>{' '}
-          <span className="text-foreground" title={winner.name}>{shortName(winner.name)}</span> from the list and draws again.
+          the winner from the list and draws again.
           <span className="pointer-coarse:hidden"> Close keeps them.</span>
         </p>
       </div>
