@@ -999,6 +999,7 @@ function UpdatesSection() {
     : status === 'downloading' ? `Downloading ${version ?? ''}… ${Math.round(percent ?? 0)}%`
     : status === 'ready' ? `Version ${version ?? ''} is ready to install`
     : status === 'error' ? 'Couldn’t check for updates'
+    : status === 'dev' ? `Development build · v${current}`
     : status === 'uptodate' ? `You’re up to date · v${current}`
     : `Version ${current}`
 
@@ -1027,7 +1028,11 @@ function UpdatesSection() {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">
-        {mode === 'auto' ? 'Updates download in the background and install when you quit.' : 'Drawn never checks on its own.'}
+        {status === 'dev'
+          ? 'Updates only run in the installed app.'
+          : mode === 'auto'
+            ? 'Updates download in the background and install when you quit.'
+            : 'Drawn never checks on its own.'}
       </p>
       <div className="mt-3 flex items-center justify-between gap-3">
         <span className="text-sm" aria-live="polite">
@@ -1041,7 +1046,7 @@ function UpdatesSection() {
           <button type="button" className={UPDATE_BTN} onClick={() => void bridge.install()}>
             Restart
           </button>
-        ) : status === 'checking' || status === 'downloading' ? null : (
+        ) : status === 'checking' || status === 'downloading' || status === 'dev' ? null : (
           <button type="button" className={UPDATE_BTN} onClick={() => void bridge.check()}>
             Check now
           </button>
