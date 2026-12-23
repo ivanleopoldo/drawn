@@ -241,7 +241,7 @@ html[data-desktop] :is(button, input, textarea, select, aside, kbd) {
   -webkit-app-region: no-drag;
 }
 html[data-desktop='darwin']:not([data-fullscreen]) {
-  --inset-left: 5.5rem; /* clears the traffic lights */
+  --inset-left: 7rem; /* clears the traffic lights with breathing room */
 }
 html[data-desktop='win32'] {
   --titlebar-h: 2.75rem; /* native caption buttons sit top-right */
