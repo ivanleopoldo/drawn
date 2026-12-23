@@ -16,7 +16,7 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
   const ITEM = vertical ? 76 : Math.round(Math.max(220, Math.min(360, (length || 1000) * 0.74)))
   const CARD_W = ITEM - 20
   const CARD_H = 220
-  const [{ pos, v }, setState] = useState({ pos: 0, v: 0 })
+  const [{ pos }, setState] = useState({ pos: 0 })
   const [spinning, setSpinning] = useState(false)
   const n = entries.length
   const digits = String(Math.max(n, 1)).length
@@ -31,13 +31,12 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
 
   useEffect(() => {
     posRef.current = n ? mod(Math.round(posRef.current), n) : 0
-    setState({ pos: posRef.current, v: 0 })
+    setState({ pos: posRef.current })
   }, [n])
 
-  const set = (p, trackVelocity = false) => {
-    const vel = trackVelocity ? Math.abs(p - posRef.current) : 0
+  const set = (p) => {
     posRef.current = p
-    setState({ pos: p, v: vel })
+    setState({ pos: p })
   }
 
   useImperativeHandle(
@@ -57,7 +56,7 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
           ease: reelEase,
           signal,
           onFrame: (p) => {
-            set(p, true)
+            set(p)
             const i = Math.round(p)
             if (i !== last) {
               last = i
@@ -72,7 +71,7 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
             await animate({ from, to: stop, duration: reduced ? 1 : 450, onFrame: (p) => set(p) })
           }
           posRef.current = mod(finished ? target : Math.round(posRef.current), n)
-          setState({ pos: posRef.current, v: 0 })
+          setState({ pos: posRef.current })
           setSpinning(false)
           return finished
         })
@@ -83,7 +82,6 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
 
   const half = Math.ceil(length / ITEM / 2) + 1
   const base = Math.round(pos)
-  const blur = spinning ? Math.min(3.5, (v * ITEM) / 14) : 0
   // Vertical = drum: items sit on a cylinder, centre is largest & sharpest.
   const DRUM_R = Math.max(120, length * 0.46)
   const DRUM_STEP = (24 * Math.PI) / 180
@@ -103,7 +101,7 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
         theta,
         scale: 0.16 + 0.84 * Math.pow(c, 4),
         opacity: 0.08 + 0.92 * Math.pow(c, 5),
-        blur: Math.min(18, Math.pow(Math.abs(d), 1.1) * 5.5),
+        blur: Math.min(10, Math.round(Math.pow(Math.abs(d), 1.1) * 4)),
       })
     }
   }
@@ -117,9 +115,10 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
       items.push({ k, i, offset, opacity: 1 - 0.82 * Math.pow(t, 1.3), scale: 1 - 0.08 * t })
     }
   }
+  // Edge fade is an overlay in the page colour, not a mask: masks force the moving layer offscreen every frame.
   const fade = vertical
-    ? 'linear-gradient(to bottom, transparent 4%, #000 30%, #000 70%, transparent 96%)'
-    : 'linear-gradient(to right, transparent, #000 18%, #000 82%, transparent)'
+    ? 'linear-gradient(to bottom, var(--color-background) 4%, transparent 30%, transparent 70%, var(--color-background) 96%)'
+    : 'linear-gradient(to right, var(--color-background), transparent 18%, transparent 82%, var(--color-background))'
 
   return (
     <div
@@ -127,6 +126,7 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
       className="absolute inset-0 select-none overflow-hidden"
       aria-roledescription="carousel"
     >
+      {n > 0 && <div aria-hidden className="pointer-events-none absolute inset-0 z-20" style={{ background: fade }} />}
       {!n && (
         <div className="grid h-full place-items-center text-muted">Add entries to start a draw.</div>
       )}
@@ -158,9 +158,6 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
           className="absolute inset-0"
           style={{
             perspective: '1200px',
-            maskImage: fade,
-            WebkitMaskImage: fade,
-            filter: blur > 0.2 ? `blur(${blur}px)` : undefined,
           }}
         >
           {drum.map(({ k, i, d, y, theta, scale, opacity, blur: b }) => {
@@ -206,7 +203,6 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
 
       <div
         className="absolute inset-0"
-        style={{ maskImage: fade, WebkitMaskImage: fade, filter: blur > 0.2 ? `blur(${blur}px)` : undefined }}
       >
         {items.map(({ k, i, offset, opacity, scale }) => {
           const num = `#${String(i + 1).padStart(digits, '0')}`
