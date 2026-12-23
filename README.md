@@ -59,7 +59,11 @@ Most raffle tools look like spreadsheets with a spinner. Drawn is built to feel 
 
 ### Feature images
 
-App Store style feature graphics (headline, feature chips, device frame) live in [`docs/store/`](docs/store): `01-fair`, `02-scale`, `03-celebrate`, `04-keyboard`, `05-touch`. They come from scenes 6 to 10 of `docs/mockups/mockup.html`.
+App Store style feature graphics (headline, feature chips, device frame) live in [`docs/store/`](docs/store): `01-fair`, `02-scale`, `03-celebrate`, `04-keyboard`, `05-touch`, `06-updates`. They come from scenes 6 to 11 of `docs/mockups/mockup.html`.
+
+### Updates
+
+The desktop apps update themselves through GitHub Releases (`electron-updater`). Press `?` and use the **Updates** section to choose **Automatic** (checks at launch and every 6 hours, downloads in the background, installs when you quit) or **Off** (Drawn never checks on its own; **Check now** still works). The web version needs no updater.
 
 ## Features
 
@@ -96,7 +100,7 @@ Installers are attached to every [GitHub Release](https://github.com/ivanleopold
 | --- | --- | --- |
 | macOS (Apple Silicon) | `Drawn-<version>-arm64.dmg` | Signed and notarized |
 | macOS (Intel) | `Drawn-<version>-x64.dmg` | Signed and notarized |
-| Windows (x64) | `Drawn-<version>-x64.msi` | Not code signed: SmartScreen may warn |
+| Windows (x64) | `Drawn-<version>-x64.exe` | NSIS installer. Not code signed: SmartScreen may warn |
 
 ## Build from source
 
@@ -139,7 +143,7 @@ The Electron wrapper lives on the platform branches, not on `main`:
 | Branch | Output |
 | --- | --- |
 | `desktop-macos` | `.dmg` (arm64 and x64) |
-| `desktop-windows` | `.msi` (x64) |
+| `desktop-windows` | `.exe` NSIS installer (x64) |
 
 ```bash
 git switch desktop-macos          # or desktop-windows
@@ -185,7 +189,7 @@ macOS builds are signed and notarized when these repository secrets exist: `MAC_
 
 ### Regenerating the mockups
 
-With the dev server running, open `/docs/mockups/mockup.html?scene=N` (1 to 10; 1 to 5 are the README tour, 6 to 10 the feature images) and capture the page at 1120 × 876 (@2x). The page embeds the live app in macOS and iPhone frames and drives it with synthetic key presses. Open `?restore=1` afterwards to restore the browser's saved entries and settings.
+With the dev server running, open `/docs/mockups/mockup.html?scene=N` (1 to 10; 1 to 5 are the README tour, 6 to 11 the feature images) and capture the page at 1120 × 876 (@2x). The page embeds the live app in macOS and iPhone frames and drives it with synthetic key presses. Open `?restore=1` afterwards to restore the browser's saved entries and settings.
 
 ## License
 
