@@ -24,7 +24,7 @@ export type Swipe = 'up' | 'down' | 'left' | 'right'
 
 /** Desktop (Electron) auto-update state. The bridge only exists in the desktop app; see electron/preload.cjs. */
 export type UpdateMode = 'auto' | 'off'
-export type UpdateStatus = 'idle' | 'checking' | 'uptodate' | 'available' | 'downloading' | 'ready' | 'error'
+export type UpdateStatus = 'idle' | 'checking' | 'uptodate' | 'available' | 'downloading' | 'ready' | 'error' | 'dev'
 
 export interface UpdateState {
   mode: UpdateMode
@@ -39,7 +39,7 @@ export interface UpdateState {
 
 export interface DesktopBridge {
   updates: {
-    /** `null` when updates are unavailable (an unpackaged dev run). */
+    /** Status `dev` in an unpackaged run: the choice can be made but nothing is ever checked. */
     get: () => Promise<UpdateState | null>
     setMode: (mode: UpdateMode) => Promise<UpdateState | null>
     check: () => Promise<void>
