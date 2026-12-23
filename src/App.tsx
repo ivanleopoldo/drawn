@@ -119,6 +119,13 @@ export default function App() {
   const [drawerFull, setDrawerFull] = useState(false)
   const [landed, setLanded] = useState<number | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  const updates = useUpdates()
+  const [updateDismissed, setUpdateDismissed] = useState<string | null>(null)
+  // An update is waiting, but the user pressed Later: hint at it on the help button instead.
+  const updateWaiting =
+    !!updates.state?.version &&
+    (updates.state.status === 'available' || updates.state.status === 'ready') &&
+    updateDismissed === updates.state.version
   const [cancelled, setCancelled] = useState(false)
   const spinSignal = useRef<CancelSignal | null>(null)
   const redrawPending = useRef(false)
@@ -541,12 +548,15 @@ export default function App() {
             onClick={() => setHelpOpen((v) => !v)}
             aria-expanded={helpOpen}
             aria-controls="help-popover"
-            aria-label="Keyboard shortcuts"
-            className={`grid size-10 place-items-center rounded-full transition-colors hover:bg-foreground/5 hover:text-foreground ${
+            aria-label={updateWaiting ? 'Keyboard shortcuts. An update is waiting.' : 'Keyboard shortcuts'}
+            className={`relative grid size-10 place-items-center rounded-full transition-colors hover:bg-foreground/5 hover:text-foreground ${
               helpOpen ? 'bg-foreground/5 text-foreground' : 'text-muted'
             }`}
           >
             <HelpIcon />
+            {updateWaiting && (
+              <span aria-hidden className="absolute right-2 top-2 size-2 rounded-full bg-accent ring-2 ring-surface" />
+            )}
           </button>
         </Tip>
 
@@ -567,9 +577,9 @@ export default function App() {
         </button>
       </div>
 
-      {!winner && <UpdateBanner />}
+      {!winner && <UpdateBanner updates={updates} dismissed={updateDismissed} onDismiss={setUpdateDismissed} />}
 
-      {helpOpen && !winner && <HelpPopover onClose={() => setHelpOpen(false)} />}
+      {helpOpen && !winner && <HelpPopover onClose={() => setHelpOpen(false)} updates={updates} />}
 
       {winner && (
         <WinnerReveal
@@ -939,7 +949,7 @@ const SHORTCUTS: readonly (readonly [string, readonly string[]])[] = [
   ['Show shortcuts', ['?']],
 ]
 
-function HelpPopover({ onClose }: { onClose: () => void }) {
+function HelpPopover({ onClose, updates }: { onClose: () => void; updates: UpdatesHandle }) {
   return (
     <>
       <div className="absolute inset-0 z-30" onClick={onClose} aria-hidden />
@@ -967,7 +977,7 @@ function HelpPopover({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
-        <UpdatesSection />
+        <UpdatesSection updates={updates} />
       </div>
     </>
   )
@@ -995,11 +1005,19 @@ function useUpdates() {
   return { bridge, state, setState }
 }
 
+type UpdatesHandle = ReturnType<typeof useUpdates>
+
 /** Desktop only: asks whether to update when a new version is found. Renders nothing on the web. */
-function UpdateBanner() {
-  const { bridge, state } = useUpdates()
+function UpdateBanner({
+  updates: { bridge, state },
+  dismissed,
+  onDismiss: setDismissed,
+}: {
+  updates: UpdatesHandle
+  dismissed: string | null
+  onDismiss: (version: string) => void
+}) {
   const [asked, setAsked] = useState(false)
-  const [dismissed, setDismissed] = useState<string | null>(null)
 
   if (!bridge || !state?.version || dismissed === state.version) return null
   const { status, version, percent } = state
@@ -1052,8 +1070,7 @@ function UpdateBanner() {
 }
 
 /** Desktop only: choose between automatic updates and none, and check by hand. Renders nothing on the web. */
-function UpdatesSection() {
-  const { bridge, state, setState } = useUpdates()
+function UpdatesSection({ updates: { bridge, state, setState } }: { updates: UpdatesHandle }) {
 
   if (!bridge || !state) return null
   const { mode, status, current, version, percent } = state
