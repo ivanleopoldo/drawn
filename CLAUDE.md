@@ -127,6 +127,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-23 — `perf`: added a dev-only frame meter (`#perf` in the URL; on desktop `DRAWN_PERF=1 npm run desktop`) showing fps and worst frame time. `blur-0` on the stage wrapper replaced by `blur-none` (it had no effect in Tailwind v4, so this was not the lag cause).
 - 2026-12-23 — `perf`: removed full-screen `backdrop-blur` (winner overlay, dock, popovers, dialogs) and the infinite `breathe` text-shadow animation; wheel canvas now rotates on its own compositor layer with the shadow on a static sibling (no per-frame rounded clip); Reel edge fades are overlays instead of `mask-image`, the whole-layer velocity blur is gone and per-item drum blur is integer-quantised and capped at 10px; Celebration canvas DPR capped at 1.5. Electron (desktop branches): GPU rasterization/zero-copy/ignore-gpu-blocklist switches and `backgroundThrottling: false`. Hardware acceleration was already on by default in Electron.
 - 2026-12-23 — `chore`: ignore `*.p12` so exported signing certificates are never committed.
 - 2026-12-23 — `build`: set `package.json` version to 0.1.1 so installer filenames match the release tag. Signed + notarized macOS build verified in CI (Developer ID Application, notarization successful).

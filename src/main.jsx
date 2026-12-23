@@ -9,3 +9,24 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
+
+// Dev-only frame meter: open with #perf in the URL (desktop: DRAWN_PERF=1 npm run desktop).
+if (location.hash === '#perf') {
+  const el = document.createElement('div')
+  el.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;padding:4px 8px;border-radius:6px;background:#000c;color:#0f0;font:12px ui-monospace,monospace;pointer-events:none'
+  document.body.append(el)
+  let last = performance.now(), frames = 0, worst = 0, mark = last
+  const tick = (now) => {
+    worst = Math.max(worst, now - last)
+    last = now
+    frames++
+    if (now - mark >= 1000) {
+      el.textContent = `${frames} fps · worst ${worst.toFixed(0)} ms`
+      frames = 0
+      worst = 0
+      mark = now
+    }
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}

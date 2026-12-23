@@ -296,7 +296,7 @@ export default function App() {
               ? 'opacity-0'
               : resting
                 ? 'scale-[0.96] opacity-[0.12] blur-[6px]'
-                : 'scale-100 opacity-100 blur-0'
+                : 'scale-100 opacity-100 blur-none'
           }`}
         >
           {mode === 'wheel' ? (
