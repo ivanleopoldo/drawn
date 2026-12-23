@@ -747,6 +747,7 @@ function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }: WinnerRevealP
       <Celebration fx={fx} />
       {confirmKeep && (
         <div
+          role="presentation"
           className="absolute inset-0 z-10 grid place-items-center bg-black/70 px-6"
           onPointerDown={(e) => e.stopPropagation()}
           onPointerUp={(e) => e.stopPropagation()}

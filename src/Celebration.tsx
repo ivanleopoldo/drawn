@@ -285,6 +285,8 @@ export function Celebration({ fx }: { fx?: Fx | null }) {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
     }
+    // Runs once per reveal: `fx` is stable for that lifetime, re-running would restart the show.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 size-full" aria-hidden />
