@@ -707,6 +707,17 @@ function Readout({ hook }: { hook: RefObject<((name: string | null) => void) | n
   )
 }
 
+const shortName = (name: string, max = 28): string => (name.length > max ? `${name.slice(0, max - 1).trimEnd()}…` : name)
+
+/** Scale the winner's name down as it gets longer so it always fits on screen. */
+function winnerSize(name: string): string {
+  const len = name.length
+  if (len <= 12) return 'text-[clamp(3rem,12vw,9rem)] leading-[0.95] tracking-[-0.055em]'
+  if (len <= 28) return 'text-[clamp(2.5rem,8vw,6rem)] leading-[1] tracking-[-0.05em]'
+  if (len <= 70) return 'text-[clamp(1.75rem,4.5vw,3.25rem)] leading-[1.1] tracking-[-0.035em]'
+  return 'text-[clamp(1.25rem,2.8vw,1.875rem)] leading-[1.25] tracking-[-0.02em]'
+}
+
 interface WinnerRevealProps {
   winner: WinnerRecord
   onClose: (remove?: boolean) => void
@@ -749,8 +760,8 @@ function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }: WinnerRevealP
           }}
         >
           <div role="alertdialog" aria-modal="true" aria-labelledby="keep-title" className="w-full max-w-sm animate-pop rounded-3xl border border-rule bg-surface p-6 text-center shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] motion-reduce:animate-none">
-            <h3 id="keep-title" className="text-xl font-medium tracking-tight">Keep {winner.name} in the list?</h3>
-            <p className="mt-2 text-sm text-muted">{winner.name} could win again on the next draw.</p>
+            <h3 id="keep-title" className="line-clamp-3 text-xl font-medium tracking-tight [overflow-wrap:anywhere]">Keep {winner.name} in the list?</h3>
+            <p className="mt-2 line-clamp-3 text-sm text-muted [overflow-wrap:anywhere]">{winner.name} could win again on the next draw.</p>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
               <button
                 type="button"
@@ -771,14 +782,15 @@ function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }: WinnerRevealP
           </div>
         </div>
       )}
-      <div className="relative max-w-6xl px-10 text-center">
+      <div className="relative max-h-full w-full max-w-5xl overflow-y-auto overscroll-contain px-6 py-8 text-center sm:px-10">
         <p className="inline-flex animate-pop items-center gap-2.5 rounded-full bg-accent px-5 py-2 text-sm font-medium uppercase tracking-[0.22em] shadow-[0_0_50px_-5px_color-mix(in_oklab,var(--color-accent)_70%,transparent)] text-on-accent motion-reduce:animate-none">
           <TrophyIcon />
           Winner · Draw {String(winner.draw).padStart(2, '0')}
         </p>
         <h2
           id="winner-name"
-          className="mt-8 animate-winner break-words text-[clamp(4.5rem,17vw,16rem)] font-[400] leading-[0.9] tracking-[-0.06em] [animation-delay:120ms] motion-reduce:animate-none"
+          title={winner.name}
+          className={`mt-8 animate-winner line-clamp-4 [overflow-wrap:anywhere] font-[400] [animation-delay:120ms] motion-reduce:animate-none ${winnerSize(winner.name)}`}
         >
           <span className="[text-shadow:0_0_28px_color-mix(in_oklab,var(--color-accent)_45%,transparent)]">{winner.name}</span>
         </h2>
@@ -821,7 +833,7 @@ function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }: WinnerRevealP
             </kbd>{' '}
             removes
           </span>{' '}
-          <span className="text-foreground">{winner.name}</span> from the list and draws again.
+          <span className="text-foreground" title={winner.name}>{shortName(winner.name)}</span> from the list and draws again.
           <span className="pointer-coarse:hidden"> Close keeps them.</span>
         </p>
       </div>
