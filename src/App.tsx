@@ -567,6 +567,8 @@ export default function App() {
         </button>
       </div>
 
+      {!winner && <UpdateBanner />}
+
       {helpOpen && !winner && <HelpPopover onClose={() => setHelpOpen(false)} />}
 
       {winner && (
@@ -974,8 +976,8 @@ function HelpPopover({ onClose }: { onClose: () => void }) {
 const UPDATE_BTN =
   'rounded-full border border-rule px-3 py-1 text-xs text-foreground transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-accent'
 
-/** Desktop only: choose between automatic updates and none, and check by hand. Renders nothing on the web. */
-function UpdatesSection() {
+/** Desktop only: the updater bridge and its live state. Both are null on the web. */
+function useUpdates() {
   const bridge = window.drawnDesktop?.updates
   const [state, setState] = useState<UpdateState | null>(null)
 
@@ -989,6 +991,69 @@ function UpdatesSection() {
       off()
     }
   }, [bridge])
+
+  return { bridge, state, setState }
+}
+
+/** Desktop only: asks whether to update when a new version is found. Renders nothing on the web. */
+function UpdateBanner() {
+  const { bridge, state } = useUpdates()
+  const [asked, setAsked] = useState(false)
+  const [dismissed, setDismissed] = useState<string | null>(null)
+
+  if (!bridge || !state?.version || dismissed === state.version) return null
+  const { status, version, percent } = state
+  // Downloading is only worth announcing when the user asked for it; automatic downloads stay quiet.
+  const visible = status === 'available' || status === 'ready' || (status === 'downloading' && asked)
+  if (!visible) return null
+
+  const primary = 'rounded-full bg-accent px-3.5 py-1 text-sm font-medium text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+  return (
+    <div
+      role="status"
+      className="absolute left-1/2 top-14 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 animate-rise items-center gap-3 rounded-full border border-rule bg-surface py-1.5 pl-4 pr-1.5 text-sm shadow-[0_16px_40px_-16px_rgb(0_0_0/0.5)] motion-reduce:animate-none"
+    >
+      <span>
+        {status === 'available'
+          ? `Version ${version} is available. Update now?`
+          : status === 'ready'
+            ? `Version ${version} is ready.`
+            : `Downloading ${version}… ${Math.round(percent ?? 0)}%`}
+      </span>
+      {status === 'available' && (
+        <>
+          <button
+            type="button"
+            className={primary}
+            onClick={() => {
+              setAsked(true)
+              void bridge.download()
+            }}
+          >
+            Update
+          </button>
+          <button type="button" className="rounded-full px-2.5 py-1 text-muted hover:text-foreground" onClick={() => setDismissed(version)}>
+            Later
+          </button>
+        </>
+      )}
+      {status === 'ready' && (
+        <>
+          <button type="button" className={primary} onClick={() => void bridge.install()}>
+            Restart
+          </button>
+          <button type="button" className="rounded-full px-2.5 py-1 text-muted hover:text-foreground" onClick={() => setDismissed(version)}>
+            Later
+          </button>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Desktop only: choose between automatic updates and none, and check by hand. Renders nothing on the web. */
+function UpdatesSection() {
+  const { bridge, state, setState } = useUpdates()
 
   if (!bridge || !state) return null
   const { mode, status, current, version, percent } = state
@@ -1027,13 +1092,11 @@ function UpdatesSection() {
           </button>
         ))}
       </div>
-      <p className="mt-2 text-xs text-muted">
-        {status === 'dev'
-          ? 'Updates only run in the installed app.'
-          : mode === 'auto'
-            ? 'Updates download in the background and install when you quit.'
-            : 'Drawn never checks on its own.'}
-      </p>
+      {status !== 'dev' && (
+        <p className="mt-2 text-xs text-muted">
+          {mode === 'auto' ? 'Updates download in the background and install when you quit.' : 'Drawn never checks on its own.'}
+        </p>
+      )}
       <div className="mt-3 flex items-center justify-between gap-3">
         <span className="text-sm" aria-live="polite">
           {line}
