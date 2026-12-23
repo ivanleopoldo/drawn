@@ -24,9 +24,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  # The installer is only built when the commit message (or PR title) contains [build],
+  # The installer (NSIS) is only built when the commit message (or PR title) contains [build],
   # or when the workflow is started by hand. Releases (v* tags) always build.
-  msi:
+  installer:
     needs: check
     if: >-
       github.event_name == 'workflow_dispatch' ||
@@ -43,5 +43,7 @@ jobs:
       - run: npm run desktop:dist
       - uses: actions/upload-artifact@v4
         with:
-          name: Drawn-windows-msi
-          path: release/*.msi
+          name: Drawn-windows-installer
+          path: |
+            release/*.exe
+            release/latest.yml
