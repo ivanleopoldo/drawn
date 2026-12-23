@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/ivanleopoldo/drawn/actions/workflows/ci-web.yml"><img alt="CI" src="https://github.com/ivanleopoldo/drawn/actions/workflows/ci-web.yml/badge.svg" /></a>
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green" />
   <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-ff5a1f" />
   <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" />
@@ -55,6 +56,10 @@ Most raffle tools look like spreadsheets with a spinner. Drawn is built to feel 
 </table>
 
 > The images are rendered from the real app, using `docs/mockups/mockup.html`. See [Regenerating the mockups](#regenerating-the-mockups).
+
+### Feature images
+
+App Store style feature graphics (headline, feature chips, device frame) live in [`docs/store/`](docs/store): `01-fair`, `02-scale`, `03-celebrate`, `04-keyboard`, `05-touch`. They come from scenes 6 to 10 of `docs/mockups/mockup.html`.
 
 ## Features
 
@@ -180,8 +185,8 @@ macOS builds are signed and notarized when these repository secrets exist: `MAC_
 
 ### Regenerating the mockups
 
-With the dev server running, open `/docs/mockups/mockup.html?scene=N` (1 to 5) and capture the page at 1120 × 876 (@2x). The page embeds the live app in macOS and iPhone frames and drives it with synthetic key presses. Open `?restore=1` afterwards to restore the browser's saved entries and settings.
+With the dev server running, open `/docs/mockups/mockup.html?scene=N` (1 to 10; 1 to 5 are the README tour, 6 to 10 the feature images) and capture the page at 1120 × 876 (@2x). The page embeds the live app in macOS and iPhone frames and drives it with synthetic key presses. Open `?restore=1` afterwards to restore the browser's saved entries and settings.
 
 ## License
 
-No license has been chosen yet. All rights reserved until one is added.
+Released under the [MIT License](LICENSE).
