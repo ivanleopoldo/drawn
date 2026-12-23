@@ -51,12 +51,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 if (!localStorage.getItem('mock:backup')) {
   localStorage.setItem('mock:backup', JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, localStorage.getItem(k)]))))
 }
-if (q.get('restore')) {
+const RESTORING = !!q.get('restore')
+if (RESTORING) {
   const b = JSON.parse(localStorage.getItem('mock:backup') || '{}')
   for (const k of KEYS) b[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, b[k])
   localStorage.removeItem('mock:backup')
   document.body.innerHTML = '<div id="note">Restored.</div>'
-  throw new Error('restored')
 }
 
 const FIRST = ['Ava','Noah','Mia','Liam','Zoe','Ethan','Luna','Kai','Ivy','Leo','Nora','Owen','Ruby','Theo','Maya','Felix','Iris','Jude','Cleo','Milo','Hana','Arlo','Esme','Rafa','Sana','Omar','Lena','Yuki','Diego','Priya']
@@ -159,7 +159,7 @@ const SCENES = {
     } },
 }
 
-;(async () => {
+if (!RESTORING) (async () => {
   const n = Number(q.get('scene') || 1)
   const s = SCENES[n]
   const root = document.getElementById('root')
