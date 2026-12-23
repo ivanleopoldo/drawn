@@ -46,13 +46,13 @@ Written at the end of the original build conversation so a fresh session can pic
 
 ## Source layout (`src/`)
 
-- `main.jsx`: entry.
-- `App.jsx`: almost all UI and state. It holds the stage layout, bottom dock, entries drawer, winner reveal, help popover, swipe hook and icons.
-- `Wheel.jsx`: canvas wheel.
-- `Reel.jsx`: vertical drum and horizontal carousel.
-- `Celebration.jsx`: canvas confetti, fireworks and balloons. It takes an `fx` prop for sounds.
-- `Logo.jsx`: `LogoMark` and `Wordmark`.
-- `lib.js`: helpers and audio.
+- `main.tsx`: entry.
+- `App.tsx`: almost all UI and state. It holds the stage layout, bottom dock, entries drawer, winner reveal, help popover, swipe hook and icons.
+- `Wheel.tsx`: canvas wheel.
+- `Reel.tsx`: vertical drum and horizontal carousel.
+- `Celebration.tsx`: canvas confetti, fireworks and balloons. It takes an `fx` prop for sounds.
+- `Logo.tsx`: `LogoMark` and `Wordmark`.
+- `lib.ts`: helpers and audio (typed). `types.ts`: shared `Mode`, `StageHandle`, `WinnerRecord`, `Swipe`.
 - `index.css`: tokens and animations.
 - `public/`: `favicon.svg`, `logo.svg`, `logo-on-dark.svg`.
 
@@ -112,7 +112,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 - `preview_navigate` takes `path`, not `url`.
 - Spin button selector: `button.ml-0\.5`. Pressing `Space` through `preview_press` works for spinning on desktop.
-- After CSS or `Reel.jsx` edits HMR sometimes needs `preview_reload`.
+- After CSS or `Reel.tsx` edits HMR sometimes needs `preview_reload`.
 - A spin takes about 7s before `[role=dialog]` (the winner reveal) appears.
 - Auto mode's BSD `sed` needs `sed -i ''`. For multi-line edits prefer Python or the Edit tool.
 
@@ -127,6 +127,7 @@ Written at the end of the original build conversation so a fresh session can pic
 
 Newest first. One line per change: date, Conventional Commit type/scope, what and why.
 
+- 2026-12-23 — `refactor`: converted the app to TypeScript (`.tsx`/`.ts`, `tsconfig.json` with `strict` and `noUncheckedIndexedAccess`). Added `npm run typecheck` (`tsc --noEmit`); `npm run build` now typechecks first; CI runs typecheck before tests on all three pipelines. Added `src/types.ts`. No behaviour change. Merging `main` into the desktop branches carries the renames (`electron/main.js` stays JS).
 - 2026-12-23 — `perf`: measured with the `#perf` meter that the winner reveal dropped a ~50 ms frame (39 fps) while spinning was a steady 60 fps. Removed the `filter: blur(12px)` from the `winner` keyframes and shrank the winner name's text-shadow from 90px to 28px (the radial glow behind it carries the look); the 8-second peak after reveal is now 18 ms. Meter also shows the 8s peak.
 - 2026-12-23 — `perf`: added a dev-only frame meter (`#perf` in the URL; on desktop `DRAWN_PERF=1 npm run desktop`) showing fps and worst frame time. `blur-0` on the stage wrapper replaced by `blur-none` (it had no effect in Tailwind v4, so this was not the lag cause).
 - 2026-12-23 — `perf`: removed full-screen `backdrop-blur` (winner overlay, dock, popovers, dialogs) and the infinite `breathe` text-shadow animation; wheel canvas now rotates on its own compositor layer with the shadow on a static sibling (no per-frame rounded clip); Reel edge fades are overlays instead of `mask-image`, the whole-layer velocity blur is gone and per-item drum blur is integer-quantised and capped at 10px; Celebration canvas DPR capped at 1.5. Electron (desktop branches): GPU rasterization/zero-copy/ignore-gpu-blocklist switches and `backgroundThrottling: false`. Hardware acceleration was already on by default in Electron.
@@ -136,7 +137,7 @@ Newest first. One line per change: date, Conventional Commit type/scope, what an
 - 2026-12-23 — `ci`: added release workflow (`.github/workflows/release.yml`). Pushing a `v*` tag creates a draft GitHub Release whose notes come from `scripts/release-notes.sh` (Conventional Commits since the previous tag, grouped by type), builds the DMG from `desktop-macos` and the MSI from `desktop-windows`, attaches them, then publishes. Merge `main` into both desktop branches before tagging.
 - 2026-12-23 — `ci`: added website CI (`.github/workflows/ci-web.yml`: `npm ci`, `npm test`, `npm run build`, uploads `Drawn-website` artifact) on pushes/PRs to `main`. Added vitest (`npm test`, `src/lib.test.js`). Desktop workflows now also run `npm test` and trigger on PRs. No deploy step yet (no hosting chosen).
 - 2026-12-22 — `style(dock)`: the separator dot in the top-left header is its own element, with equal spacing on both sides (`gap-2.5`, `-ml-0.5` on the count to offset the wordmark's negative tracking).
-- 2026-12-22 — `fix(dock)`: top-left wordmark and the "· N entries" label now share a text baseline (`items-baseline`, removed the `mt-0.5` nudge in `App.jsx`).
+- 2026-12-22 — `fix(dock)`: top-left wordmark and the "· N entries" label now share a text baseline (`items-baseline`, removed the `mt-0.5` nudge in `App.tsx`).
 - 2026-12-22 — `docs`: documented that `main` is the website as well as the base for the desktop branches. No hosting or deploy workflow exists yet for the website.
 - 2026-12-22 — `docs`: renamed `context.md` to `CLAUDE.md` (auto-loaded by Claude Code); added working agreements (document every edit, Conventional Commits).
 - 2026-12-22 — `docs`: added the project memory file.

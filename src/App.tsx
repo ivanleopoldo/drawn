@@ -1,10 +1,25 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { Celebration } from './Celebration.jsx'
-import { Wordmark } from './Logo.jsx'
-import { Reel } from './Reel.jsx'
-import { Wheel } from './Wheel.jsx'
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type Dispatch,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type RefObject,
+  type SetStateAction,
+} from 'react'
+import { Celebration } from './Celebration'
+import { Wordmark } from './Logo'
+import { Reel } from './Reel'
+import { Wheel } from './Wheel'
 import {
   audio,
+  type CancelSignal,
+  type Fx,
   createFx,
   createTicker,
   parseEntries,
@@ -13,7 +28,8 @@ import {
   sampleEntries,
   secureRandomInt,
   shuffle,
-} from './lib.js'
+} from './lib'
+import type { Mode, StageHandle, Swipe, WinnerRecord } from './types'
 
 const DEFAULT_ENTRIES = [
   'Ava Okafor', 'Noah Lindqvist', 'Mia Moreau', 'Liam Tanaka', 'Zoe Reyes', 'Ethan Novak',
@@ -21,7 +37,13 @@ const DEFAULT_ENTRIES = [
   'Ruby Adeyemi', 'Theo Fischer', 'Maya Romano', 'Felix Park',
 ].join('\n')
 
-const MODES = [
+interface ModeDef {
+  id: Mode
+  label: string
+  icon: () => ReactNode
+}
+
+const MODES: readonly ModeDef[] = [
   { id: 'wheel', label: 'Wheel', icon: WheelIcon },
   { id: 'vertical', label: 'Vertical', icon: VerticalIcon },
   { id: 'horizontal', label: 'Horizontal', icon: HorizontalIcon },
@@ -29,11 +51,11 @@ const MODES = [
 
 const LARGE_LIST = 250
 
-function usePersistent(key, initial) {
-  const [value, setValue] = useState(() => {
+function usePersistent<T>(key: string, initial: T): [T, Dispatch<SetStateAction<T>>] {
+  const [value, setValue] = useState<T>(() => {
     try {
       const s = localStorage.getItem(key)
-      return s == null ? initial : JSON.parse(s)
+      return s == null ? initial : (JSON.parse(s) as T)
     } catch {
       return initial
     }
@@ -49,8 +71,14 @@ function usePersistent(key, initial) {
 }
 
 /** Touch-only swipe/tap recogniser. Returns pointer handlers; `onTap`, `onSwipe(dir)` are optional. */
-function useSwipe({ onTap, onSwipe }) {
-  const start = useRef(null)
+interface SwipeHandlers {
+  onPointerDown: (e: ReactPointerEvent) => void
+  onPointerUp: (e: ReactPointerEvent) => void
+  onPointerCancel: () => void
+}
+
+function useSwipe({ onTap, onSwipe }: { onTap?: () => void; onSwipe?: (dir: Swipe) => void }): SwipeHandlers {
+  const start = useRef<{ x: number; y: number } | null>(null)
   return {
     onPointerDown: (e) => {
       start.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null
@@ -75,37 +103,37 @@ function useSwipe({ onTap, onSwipe }) {
 
 export default function App() {
   const [text, setText] = usePersistent('drawn:entries', DEFAULT_ENTRIES)
-  const [mode, setMode] = usePersistent('drawn:mode', 'wheel')
+  const [mode, setMode] = usePersistent<Mode>('drawn:mode', 'wheel')
   const [sound, setSound] = usePersistent('drawn:sound', true)
   const [volume, setVolume] = usePersistent('drawn:volume', 0.8)
   const [volOpen, setVolOpen] = useState(false)
   audio.volume = volume
-  const [history, setHistory] = usePersistent('drawn:history', [])
+  const [history, setHistory] = usePersistent<WinnerRecord[]>('drawn:history', [])
   const deferredText = useDeferredValue(text)
   const entries = useMemo(() => parseEntries(deferredText), [deferredText])
   const n = entries.length
 
   const [spinning, setSpinning] = useState(false)
-  const [winner, setWinner] = useState(null)
+  const [winner, setWinner] = useState<WinnerRecord | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [drawerFull, setDrawerFull] = useState(false)
-  const [landed, setLanded] = useState(null)
+  const [landed, setLanded] = useState<number | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
   const [cancelled, setCancelled] = useState(false)
-  const spinSignal = useRef(null)
+  const spinSignal = useRef<CancelSignal | null>(null)
   const redrawPending = useRef(false)
-  const textareaRef = useRef(null)
-  const stageRef = useRef(null)
-  const readout = useRef(null)
-  const fileRef = useRef(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const stageRef = useRef<StageHandle>(null)
+  const readout = useRef<((name: string | null) => void) | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
   const ticker = useMemo(createTicker, [])
   const fx = useMemo(createFx, [])
   const live = useRef({ entries, sound })
   live.current = { entries, sound }
 
   const onTick = useCallback(
-    (i) => {
-      readout.current?.(live.current.entries[i])
+    (i: number) => {
+      readout.current?.(live.current.entries[i] ?? null)
       if (live.current.sound) ticker()
     },
     [ticker],
@@ -122,7 +150,7 @@ export default function App() {
     setCancelled(false)
     ticker.unlock()
     fx.unlock()
-    const signal = { cancelled: false }
+    const signal: CancelSignal = { cancelled: false }
     spinSignal.current = signal
     const finished = await stageRef.current.spin(w, { reduced, signal })
     spinSignal.current = null
@@ -135,7 +163,7 @@ export default function App() {
     setLanded(w)
     await new Promise((r) => setTimeout(r, reduced ? 150 : 900))
     setSpinning(false)
-    const record = { name: list[w], index: w, total: list.length, at: Date.now(), draw: history.length + 1 }
+    const record: WinnerRecord = { name: list[w] ?? '', index: w, total: list.length, at: Date.now(), draw: history.length + 1 }
     setWinner(record)
     setHistory((h) => [record, ...h].slice(0, 500))
   }, [spinning, n, entries, ticker, fx, history.length, setHistory])
@@ -158,7 +186,7 @@ export default function App() {
   }, [entries])
 
   const closeWinner = useCallback(
-    (remove) => {
+    (remove?: boolean) => {
       if (remove && winner && entries[winner.index] === winner.name) {
         setText(entries.filter((_, i) => i !== winner.index).join('\n'))
       }
@@ -192,7 +220,7 @@ export default function App() {
   }, [entries]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const onKey = (e) => {
+    const onKey = (e: KeyboardEvent): void => {
       // Read the live signal, not state, so Esc works from the very first frame.
       if (spinSignal.current || spinning) {
         if (e.key === 'Escape') {
@@ -209,7 +237,7 @@ export default function App() {
       if (winner) {
         if (e.key === 'Escape') closeWinner(false)
         // A focused button handles its own Space/Enter; otherwise Space draws again.
-        else if ((e.code === 'Space' || e.key === 'Enter') && e.target.tagName !== 'BUTTON') {
+        else if ((e.code === 'Space' || e.key === 'Enter') && (e.target as HTMLElement).tagName !== 'BUTTON') {
           e.preventDefault()
           drawAgain(true)
         }
@@ -219,7 +247,7 @@ export default function App() {
         if (e.key === 'Escape') setDrawerOpen(false)
         return
       }
-      const tag = e.target.tagName
+      const tag = (e.target as HTMLElement).tagName
       if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'BUTTON' || tag === 'SELECT') return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.code === 'Space' || e.key === 'Enter') {
@@ -234,7 +262,10 @@ export default function App() {
         setDrawerOpen(true)
       } else if (key === 'm') setSound((v) => !v)
       else if (key === '?' || key === 'h') setHelpOpen((v) => !v)
-      else if (MODES[Number(key) - 1]) setMode(MODES[Number(key) - 1].id)
+      else {
+        const m = MODES[Number(key) - 1]
+        if (m) setMode(m.id)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -249,7 +280,7 @@ export default function App() {
     return () => clearTimeout(t)
   }, [drawerOpen])
 
-  const tools = [
+  const tools: { label: string; run: () => void; disabled?: boolean }[] = [
     { label: 'Shuffle', run: () => setText(shuffle(entries).join('\n')), disabled: n < 2 },
     { label: 'Sort A–Z', run: () => setText([...entries].sort((a, b) => a.localeCompare(b)).join('\n')), disabled: n < 2 },
     { label: 'Remove duplicates', run: () => setText([...new Set(entries)].join('\n')), disabled: n < 2 },
@@ -258,7 +289,7 @@ export default function App() {
     { label: 'Clear', run: () => setText(''), disabled: !text },
   ]
 
-  const onImport = async (e) => {
+  const onImport = async (e: ChangeEvent<HTMLInputElement>): Promise<void> => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
@@ -661,8 +692,8 @@ export default function App() {
   )
 }
 
-function Readout({ hook }) {
-  const [name, setName] = useState(null)
+function Readout({ hook }: { hook: RefObject<((name: string | null) => void) | null> }) {
+  const [name, setName] = useState<string | null>(null)
   useEffect(() => {
     hook.current = setName
     return () => {
@@ -676,7 +707,15 @@ function Readout({ hook }) {
   )
 }
 
-function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }) {
+interface WinnerRevealProps {
+  winner: WinnerRecord
+  onClose: (remove?: boolean) => void
+  onDrawAgain: (remove: boolean) => void
+  swipe: SwipeHandlers
+  fx: Fx | null
+}
+
+function WinnerReveal({ winner, onClose, onDrawAgain, swipe, fx }: WinnerRevealProps) {
   const [confirmKeep, setConfirmKeep] = useState(false)
   useEffect(() => {
     fx?.fanfare()
@@ -814,7 +853,7 @@ function HorizontalIcon() {
     </svg>
   )
 }
-function SoundIcon({ on }) {
+function SoundIcon({ on }: { on: boolean }) {
   return (
     <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
       <path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z" strokeLinejoin="round" />
@@ -848,7 +887,17 @@ function TrophyIcon() {
   )
 }
 
-function Tip({ label, keys = [], className = '', children }) {
+function Tip({
+  label,
+  keys = [],
+  className = '',
+  children,
+}: {
+  label: string
+  keys?: readonly string[]
+  className?: string
+  children: ReactNode
+}) {
   return (
     <span className={`group/tip relative flex ${className}`}>
       {children}
@@ -867,7 +916,7 @@ function Tip({ label, keys = [], className = '', children }) {
   )
 }
 
-const SHORTCUTS = [
+const SHORTCUTS: readonly (readonly [string, readonly string[]])[] = [
   ['Spin', ['Space']],
   ['Stop spin', ['Esc']],
   ['Entries', ['E']],
@@ -877,7 +926,7 @@ const SHORTCUTS = [
   ['Show shortcuts', ['?']],
 ]
 
-function HelpPopover({ onClose }) {
+function HelpPopover({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div className="absolute inset-0 z-30" onClick={onClose} aria-hidden />
@@ -919,7 +968,7 @@ function HelpIcon() {
     </svg>
   )
 }
-function ArrowIcon({ down }) {
+function ArrowIcon({ down }: { down?: boolean }) {
   return (
     <svg viewBox="0 0 16 16" className={`size-4 ${down ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mod, parseEntries, parseImport, sampleEntries, secureRandomInt, shuffle } from './lib.js'
+import { mod, parseEntries, parseImport, sampleEntries, secureRandomInt, shuffle } from './lib'
 
 describe('lib', () => {
   it('mod wraps negatives', () => {

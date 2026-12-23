@@ -34,6 +34,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       - run: npm test
       - name: Build DMG (signed + notarized when Apple secrets exist)
         env:
@@ -77,6 +78,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       - run: npm test
       - run: npm run desktop:dist
       - name: Upload MSI to the release

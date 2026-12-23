@@ -1,15 +1,24 @@
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
-import { animate, mod } from './lib.js'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { animate, mod } from './lib'
+import type { StageHandle } from './types'
 
-const reelEase = (t) => 1 - Math.pow(1 - t, 4)
+const reelEase = (t: number): number => 1 - Math.pow(1 - t, 4)
 
 /**
  * Virtualised looping carousel: only the handful of items in view are rendered,
  * so it stays smooth with 100k+ entries.
  */
-export function Reel({ entries, orientation, ref, onTick, landed = null }) {
+interface ReelProps {
+  entries: readonly string[]
+  orientation: 'vertical' | 'horizontal'
+  ref?: Ref<StageHandle>
+  onTick?: (index: number) => void
+  landed?: number | null
+}
+
+export function Reel({ entries, orientation, ref, onTick, landed = null }: ReelProps) {
   const vertical = orientation === 'vertical'
-  const wrapRef = useRef(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
   const posRef = useRef(0)
   const [length, setLength] = useState(0)
   // Cards scale down on narrow screens so the neighbours still peek in.
@@ -22,10 +31,12 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
   const digits = String(Math.max(n, 1)).length
 
   useLayoutEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
     const ro = new ResizeObserver(([e]) => {
-      setLength(vertical ? e.contentRect.height : e.contentRect.width)
+      if (e) setLength(vertical ? e.contentRect.height : e.contentRect.width)
     })
-    ro.observe(wrapRef.current)
+    ro.observe(el)
     return () => ro.disconnect()
   }, [vertical])
 
@@ -34,7 +45,7 @@ export function Reel({ entries, orientation, ref, onTick, landed = null }) {
     setState({ pos: posRef.current })
   }, [n])
 
-  const set = (p) => {
+  const set = (p: number): void => {
     posRef.current = p
     setState({ pos: p })
   }
