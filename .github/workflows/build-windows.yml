@@ -2,9 +2,9 @@ name: CI (Windows test + MSI)
 on:
   workflow_dispatch:
   pull_request:
-    branches: [desktop-windows]
+    branches: [desktop-windows, dev-windows]
   push:
-    branches: [desktop-windows]
+    branches: [desktop-windows, dev-windows]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
