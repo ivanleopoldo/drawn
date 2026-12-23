@@ -42,7 +42,7 @@ function createWindow() {
     }
   })
 
-  win.loadFile(path.join(here, '..', 'dist', 'index.html'))
+  win.loadFile(path.join(here, '..', 'dist', 'index.html'), process.env.DRAWN_PERF ? { hash: 'perf' } : undefined)
 }
 
 app.whenReady().then(() => {
