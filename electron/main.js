@@ -5,6 +5,12 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const isMac = process.platform === 'darwin'
 
+// GPU is on by default; these make sure canvas/CSS animation stay GPU-rasterized and never fall back to software.
+app.commandLine.appendSwitch('ignore-gpu-blocklist')
+app.commandLine.appendSwitch('enable-gpu-rasterization')
+app.commandLine.appendSwitch('enable-zero-copy')
+if (process.platform === 'win32') app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion')
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
@@ -18,6 +24,8 @@ function createWindow() {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
+      backgroundThrottling: false,
+      spellcheck: false,
     },
   })
   win.once('ready-to-show', () => win.show())
